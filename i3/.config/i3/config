@@ -18,7 +18,7 @@ client.focused_inactive $rose-pine-base     $rose-pine-base     $rose-pine-text 
 client.unfocused        $rose-pine-base     $rose-pine-base     $rose-pine-text     $rose-pine-base     $rose-pine-base
 client.urgent           $rose-pine-base     $rose-pine-base     $rose-pine-text     $rose-pine-base     $rose-pine-base
 
-set $terminal wezterm
+set $terminal ghostty
 set $scripts ~/.config/i3/scripts
 set $lock ~/bin/lock.sh
 set $fileManager pcmanfm
