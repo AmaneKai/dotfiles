@@ -93,11 +93,10 @@ Where Debian and Ubuntu names differ, the cell reads `trixie / noble`.
 
 Do not install `pulseaudio` alongside `pipewire-pulse`. They conflict.
 
-## Look (gtk, picom packages)
+## Look (gtk packages)
 
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
-| picom | optional compositor, not started by i3 (suspected of lagging Brave on the CF-SV7, unconfirmed) | `picom/.config/picom/picom.conf` | picom | picom | picom |
 | Rose Pine GTK theme `rose-pine-gtk` | GTK apps | `gtk/.config/gtk-3.0/settings.ini`, `gtk/.gtkrc-2.0` | rose-pine-gtk-theme (AUR) | manual | manual |
 | Rose Pine cursor `BreezeX-RosePine-Linux` | cursor | `gtk/.icons/default/index.theme`, `xresources/.Xresources` | rose-pine-cursor (AUR) | manual | manual |
 | Papirus icons `Papirus-Dark` | GTK icons, dunst | `gtk/.config/gtk-3.0/settings.ini`, `dunst/.config/dunst/dunstrc` | papirus-icon-theme | papirus-icon-theme | papirus-icon-theme |
@@ -247,5 +246,4 @@ Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.
 | `bin/` | Used in place. `$DOTFILES/bin` is added to PATH by zsh and fish and called by tmux. `DOTFILES` is resolved from the stowed symlinks |
 | `system/` | Copied into `/etc` by `system/install.sh` |
 | `extras/` | Tools for other machines (`g14-power` for an ASUS G14). Not stowed |
-| `discord/` | Vencord theme. Copy by hand into the Vencord themes folder |
 | `docs/`, `assets/` | Documentation |
