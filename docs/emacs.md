@@ -61,10 +61,11 @@ Arrow keys work too. Inside tmux, press `C-a` twice, because `C-a` is the tmux p
 
 | Keys | Action |
 | --- | --- |
-| `C-SPC` | start selecting |
+| `C-SPC` | start selecting, like `v` in Vim |
 | `M-w` | copy |
 | `C-w` | cut |
 | `C-y` | paste |
+| `M-w`, `C-w` with nothing selected | copy, cut the whole line |
 | `M-y` | after pasting, swap in an older copy |
 | `C-k` | cut to end of line |
 | `C-/` | undo |
@@ -97,6 +98,28 @@ Arrow keys work too. Inside tmux, press `C-a` twice, because `C-a` is the tmux p
 | `C-h v` | describe a variable |
 | `C-h m` | keys for the current mode |
 | `M-x` | run any command by name |
+
+## Neovim-style keys
+
+`C-c` stands in for your Neovim `Space` leader.
+
+| Emacs | Neovim | Action |
+| --- | --- | --- |
+| `C-c p f` | `<leader>pf` | find a file in the project (git repo) |
+| `C-c p s` | `<leader>ps` | search the project |
+| `C-c p w` | `<leader>pws` | search for the word under the cursor |
+| `C-c p b` | `<leader>pb` | switch buffer |
+| `C-c p v` | `<leader>pv` | file explorer |
+| `C-c g s` | `<leader>gs` | git status |
+| `C-c s` | `<leader>s` | replace the word under the cursor |
+| `C-c d` | | duplicate the line |
+| `M-p`, `M-n` | `K`, `J` (visual) | move the line up, down |
+
+Copy and paste share the macOS clipboard.
+
+## macOS
+
+If `C-SPC` does nothing, turn off System Settings, Keyboard, Keyboard Shortcuts, Input Sources, "Select the previous input source".
 
 ## What this config adds
 
@@ -162,6 +185,7 @@ mkdir -p ~/Documents/Agenda && touch ~/Documents/Agenda/Tasks.org
 | `rc/rc.el` | package install helpers |
 | `rc/misc-rc.el` | general settings and small commands |
 | `rc/org-mode-rc.el` | Org settings |
+| `rc/keys-rc.el` | Neovim-style keys, clipboard |
 | `custom.el` | settings Emacs saves itself |
 | `local/` | language modes not installed from MELPA |
 

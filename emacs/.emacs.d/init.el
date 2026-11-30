@@ -31,8 +31,14 @@
 
 (rc/require-theme 'gruber-darker)
 ;; (load-theme 'wombat t)
+;; The theme's selection color is hard to see in a terminal.
+(set-face-attribute 'region nil :background "#2f5f9f")
 ;; (rc/require-theme 'zenburn)
 ;; (load-theme 'adwaita t)
+
+;;; With nothing selected, M-w and C-w act on the whole line
+(rc/require 'whole-line-or-region)
+(whole-line-or-region-global-mode 1)
 
 ;;; ido
 (rc/require 'smex 'ido-completing-read+)
@@ -321,6 +327,9 @@
               (setq-local fill-paragraph-function 'astyle-buffer))))
 
 (require 'compile)
+
+;; Loaded last so these keys win.
+(load (locate-user-emacs-file "rc/keys-rc.el"))
 
 ;; pascalik.pas(24,44) Error: Can't evaluate constant expression
 
