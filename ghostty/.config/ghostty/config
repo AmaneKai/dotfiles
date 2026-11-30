@@ -6,6 +6,7 @@ background-opacity = 0.95
 background-blur = 8
 window-padding-x = 10
 window-padding-y = 10
+gtk-titlebar = false
 cursor-style = block
 
 keybind = ctrl+Equal=increase_font_size:1
