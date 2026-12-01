@@ -28,10 +28,10 @@ cd ~/aur && git clone https://aur.archlinux.org/ghcup-hs-bin.git && (cd ghcup-hs
 
 ## 3. Packages by group
 
-X11 session (i3, polybar, system):
+X11 session (i3, system):
 
 ```bash
-sudo pacman -S --needed xorg-server xorg-xinit xorg-xrdb xorg-xsetroot xorg-xrandr xorg-xev xf86-input-synaptics
+sudo pacman -S --needed xorg-server xorg-xinit xorg-xrdb xorg-xrandr xorg-xev xf86-input-synaptics
 ```
 
 Audio. Answer yes if pacman offers to remove `pulseaudio`:
@@ -43,13 +43,7 @@ sudo pacman -S --needed pipewire pipewire-pulse wireplumber libpulse
 i3:
 
 ```bash
-sudo pacman -S --needed i3-wm feh autorandr util-linux autotiling dex dunst xss-lock wezterm pcmanfm rofi networkmanager networkmanager-dmenu maim xclip brightnessctl libnotify mpv bluez bluez-utils python python-pillow python-numpy papirus-icon-theme
-```
-
-polybar:
-
-```bash
-sudo pacman -S --needed polybar psmisc procps-ng python
+sudo pacman -S --needed i3-wm i3status dmenu autorandr dex xss-lock network-manager-applet networkmanager ghostty maim xclip libnotify bluez bluez-utils papirus-icon-theme
 ```
 
 Fonts:
@@ -162,12 +156,12 @@ mkdir -p ~/.config ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.local/bin ~/bin ~/.ico
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
 mv ~/.xinitrc ~/.xinitrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock nmdmenu nvim picom polybar rofi scripts tmux wezterm xinit xresources zsh
+stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock nmdmenu nvim picom rofi scripts tmux wezterm xinit xresources zsh
 ```
 
 ## 9. System files
 
-Copies `system/etc/` into `/etc` (synaptics config) and keeps numbered backups of replaced files.
+Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and keeps numbered backups of replaced files.
 
 ```bash
 ~/Dotfiles/system/install.sh
@@ -180,10 +174,10 @@ Copies `system/etc/` into `/etc` (synaptics config) and keeps numbered backups o
 ## 11. Machine-specific
 
 ```bash
-mkdir -p ~/Downloads/png ~/Pictures
+mkdir -p ~/Pictures
 ```
 
-Put the wallpaper at `~/Downloads/png/eclipse.png`. Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
+Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
 
 ## 12. Reboot and start X
 
@@ -197,10 +191,10 @@ Log in on tty1, then:
 startx
 ```
 
-On the CF-SV7 the `laptop` autorandr profile is already in the repo. On another machine, save your own (this overwrites the repo copy):
+Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
 
 ```bash
-autorandr --save laptop
+sudo systemctl enable autorandr.service
 ```
 
 ## 13. Verify

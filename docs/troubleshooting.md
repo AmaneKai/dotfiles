@@ -26,13 +26,10 @@ Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| No battery module in polybar | Battery names differ per machine | CF-SV7 uses `BAT1` and `AC`. Check `ls /sys/class/power_supply` |
-| Black background | Wallpaper not in repo | Place `~/Downloads/png/eclipse.png` |
-| autorandr runs but nothing changes | No `laptop` profile saved | `autorandr --save laptop` |
-| `$mod+f` does nothing | `pcmanfm` not installed | Install pcmanfm |
-| Audio switch has no sound | `mpv` not installed | Install mpv |
-| `$mod+Shift+d` says earbuds not connected | No Bluetooth audio card in `pactl list cards short` | Connect the headset first (`$mod+Shift+b`) |
-| `$mod+Shift+f` says mic not connected | No sink with `FIFINE` in its name | Plug in the mic, check `pactl list sinks short` |
+| Plugging or unplugging a monitor changes nothing | `autorandr.service` disabled, or the hook cannot reach X | `systemctl is-enabled autorandr.service`; `journalctl -u autorandr -n 20`; run `display-auto` by hand |
+| External keyboard still types JIS symbols | X has not restarted since `80-keyboard-layouts.conf` was installed | Log out and back in once |
+| An app cannot read the clipboard or open windows after a re-login | It was started in the old session (often inside tmux) and holds a dead X cookie | `tmux kill-server`, or restart the app from a fresh terminal |
+| Brightness keys do nothing | logind refused the change | Run `~/.config/i3/scripts/brightness.sh up` in a terminal to see the error |
 
 ## Look and menus
 
@@ -42,9 +39,6 @@ Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
 | Screen tearing, no shadows | No compositor runs by default | Optional: install picom and run `picom -b`. It may have made Brave laggy on the CF-SV7 (unconfirmed); the `xrender` backend is untested |
 | Cursor still the default arrow | Cursor theme not installed, or X not restarted | Install the Rose Pine cursor, then log out and run `startx` again |
 | GTK apps not themed | `rose-pine-gtk` not installed | Install the theme; check `~/.config/gtk-3.0/settings.ini` is a link into the repo |
-| Volume or brightness keys show no popup | dunst not running | `pgrep dunst`; reload with `dunstctl reload` |
-| `$mod+Shift+e` does nothing | rofi missing | Install rofi; the menu is `i3/.config/i3/scripts/power-menu.sh` |
-| Clicking `bat` in polybar does nothing | power-profiles-daemon not running | `systemctl enable --now power-profiles-daemon` |
 
 ## Bluetooth
 

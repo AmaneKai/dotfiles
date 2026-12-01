@@ -24,7 +24,7 @@ Optional, for `intel-media-va-driver-non-free`: enable the `non-free` component 
 
 ## 3. Packages by group
 
-X11 session (i3, polybar, system):
+X11 session (i3, system):
 
 ```bash
 sudo apt install -y xserver-xorg xinit x11-xserver-utils x11-utils xserver-xorg-input-synaptics
@@ -39,22 +39,10 @@ sudo apt install -y pipewire pipewire-pulse wireplumber pulseaudio-utils
 i3:
 
 ```bash
-sudo apt install -y i3-wm feh autorandr rfkill dex dunst xss-lock wezterm pcmanfm rofi network-manager maim xclip brightnessctl libnotify-bin mpv bluez python3 python3-pil python3-numpy papirus-icon-theme python3-gi gir1.2-nm-1.0 pipx
-sudo curl -fsSL -o /usr/local/bin/networkmanager_dmenu https://raw.githubusercontent.com/firecat53/networkmanager-dmenu/main/networkmanager_dmenu
-sudo chmod +x /usr/local/bin/networkmanager_dmenu
+sudo apt install -y i3-wm i3status suckless-tools autorandr dex xss-lock network-manager-gnome network-manager maim xclip libnotify-bin bluez papirus-icon-theme
 ```
 
-autotiling, trixie:
-
-```bash
-sudo apt install -y autotiling
-```
-
-autotiling, noble/Mint:
-
-```bash
-pipx install autotiling
-```
+ghostty is not packaged here; install it from https://ghostty.org/docs/install/binary (UNVERIFIED for this distro).
 
 i3lock (i3lock-color, needed by `lock.sh`). Not packaged. Build from source:
 
@@ -65,12 +53,6 @@ cd ~/src/i3lock-color
 ```
 
 Build dependencies: see the i3lock-color README (UNVERIFIED).
-
-polybar:
-
-```bash
-sudo apt install -y polybar psmisc procps python3
-```
 
 Fonts. Source Han Sans JP is not packaged; `fonts-noto-cjk` has the same glyphs as Noto Sans CJK JP:
 
@@ -219,12 +201,12 @@ mkdir -p ~/.config ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.local/bin ~/bin ~/.ico
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
 mv ~/.xinitrc ~/.xinitrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock nmdmenu nvim picom polybar rofi scripts tmux wezterm xinit xresources zsh
+stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock nmdmenu nvim picom rofi scripts tmux wezterm xinit xresources zsh
 ```
 
 ## 9. System files
 
-Copies `system/etc/` into `/etc` (synaptics config) and keeps numbered backups of replaced files.
+Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and keeps numbered backups of replaced files.
 
 ```bash
 ~/Dotfiles/system/install.sh
@@ -237,10 +219,10 @@ Copies `system/etc/` into `/etc` (synaptics config) and keeps numbered backups o
 ## 11. Machine-specific
 
 ```bash
-mkdir -p ~/Downloads/png ~/Pictures
+mkdir -p ~/Pictures
 ```
 
-Put the wallpaper at `~/Downloads/png/eclipse.png`. Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
+Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
 
 ## 12. Reboot and start X
 
@@ -248,10 +230,10 @@ Put the wallpaper at `~/Downloads/png/eclipse.png`. Follow `docs/hardware-cf-sv7
 sudo reboot
 ```
 
-Log into the i3 session, or on a tty run `startx`. On the CF-SV7 the `laptop` autorandr profile is already in the repo. On another machine, save your own (this overwrites the repo copy):
+Log into the i3 session, or on a tty run `startx`. Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
 
 ```bash
-autorandr --save laptop
+sudo systemctl enable autorandr.service
 ```
 
 ## 13. Verify

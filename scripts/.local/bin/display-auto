@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly LAPTOP_OUTPUT="eDP-1"
+
+fail() {
+  printf 'display-auto: %s\n' "$1" >&2
+  exit 1
+}
+
+can_reach_x() {
+  xrandr --query > /dev/null 2>&1
+}
+
+adopt_live_x_cookie() {
+  local cookie
+  for cookie in $(ls -t /run/user/"$(id -u)"/xauth_* 2> /dev/null); do
+    XAUTHORITY=$cookie can_reach_x && { export XAUTHORITY=$cookie; return 0; }
+  done
+  return 1
+}
+
+preferred_output() {
+  awk -v laptop="$LAPTOP_OUTPUT" '
+    $2 == "connected" && $1 != laptop { print $1; found = 1; exit }
+    END { if (!found) print laptop }' <<< "$1"
+}
+
+shows_only() {
+  local state=$1 output=$2 active primary
+  active=$(awk '$2 == "connected" && / [0-9]+x[0-9]+\+[0-9]+\+[0-9]+/ { print $1 }' <<< "$state")
+  primary=$(awk '$3 == "primary" { print $1 }' <<< "$state")
+  [[ $active == "$output" && $primary == "$output" ]]
+}
+
+show_only() {
+  local state=$1 target=$2 output arguments=()
+  for output in $(awk '$2 ~ /^(dis)?connected$/ { print $1 }' <<< "$state"); do
+    if [[ $output == "$target" ]]
+      then arguments+=(--output "$output" --auto --primary --pos 0x0)
+      else arguments+=(--output "$output" --off)
+    fi
+  done
+  xrandr "${arguments[@]}"
+}
+
+main() {
+  command -v xrandr > /dev/null || fail "missing dependency: xrandr"
+  export DISPLAY=${DISPLAY:-:0}
+  can_reach_x || adopt_live_x_cookie || fail "can't reach X on $DISPLAY"
+  local state target
+  state=$(xrandr --query)
+  target=$(preferred_output "$state")
+  shows_only "$state" "$target" || show_only "$state" "$target"
+}
+
+main "$@"

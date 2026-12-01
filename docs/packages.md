@@ -26,15 +26,14 @@ Where Debian and Ubuntu names differ, the cell reads `trixie / noble`.
 | C compiler, make | nvim-treesitter parsers, luarocks | `nvim/.config/nvim/lua/plugins/treesitter.lua` | base-devel | gcc make | build-essential |
 | curl, tar, unzip, gzip, xz | nvim-treesitter, installers, Nerd Font and debug adapter archives | `lua/plugins/treesitter.lua`, `lua/plugins/dap.lua` | curl tar unzip gzip (xz is in `base`) | curl tar unzip gzip (xz preinstalled, UNVERIFIED) | curl tar unzip gzip xz-utils |
 
-## X11 session (needed by i3, polybar, system)
+## X11 session (needed by i3, system)
 
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
 | Xorg server | i3 session | n/a | xorg-server | xorg-x11-server-Xorg | xserver-xorg |
 | startx | `xinit/.xinitrc` | n/a | xorg-xinit | xorg-x11-xinit | xinit |
-| xrdb | i3 exec_always | `i3/.config/i3/config` | xorg-xrdb | xrdb | x11-xserver-utils |
-| xsetroot | i3 exec_always | `i3/.config/i3/config` | xorg-xsetroot | xsetroot | x11-xserver-utils |
-| xrandr | polybar launcher | `polybar/.config/polybar/launch.sh` | xorg-xrandr | xrandr | x11-xserver-utils |
+| xrdb | load `~/.Xresources` | `xinit/.xinitrc` | xorg-xrdb | xrdb | x11-xserver-utils |
+| xrandr | display rule | `scripts/.local/bin/display-auto` | xorg-xrandr | xrandr | x11-xserver-utils |
 | synaptics driver, synclient | circular scroll | `system/etc/X11/xorg.conf.d/70-synaptics.conf` | xf86-input-synaptics | xorg-x11-drv-synaptics-legacy | xserver-xorg-input-synaptics |
 | xev | check whether F-keys reach X | `docs/hardware-cf-sv7.md` | xorg-xev | xev | x11-utils |
 
@@ -42,53 +41,30 @@ Where Debian and Ubuntu names differ, the cell reads `trixie / noble`.
 
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
-| i3, i3-msg, i3-nagbar | window manager | `i3/.config/i3/config` | i3-wm | i3 | i3-wm |
-| feh | wallpaper | `i3/.config/i3/config` | feh | feh | feh |
-| autorandr | display profile at login | `i3/.config/i3/config` | autorandr | autorandr | autorandr |
-| rfkill | unblock bluetooth at login | `i3/.config/i3/config` | util-linux | util-linux | rfkill |
-| autotiling | tiling direction | `i3/.config/i3/config` | autotiling | manual (pipx) | autotiling / manual (pipx) |
+| i3, i3-msg, i3-nagbar, i3bar | window manager, bar, alerts | `i3/.config/i3/config`, `i3/.config/i3/scripts/lib.sh` | i3-wm | i3 | i3-wm |
+| i3status | bar text | `i3/.config/i3/config` | i3status | i3status | i3status |
+| dmenu | launcher, bluetooth and audio pickers | `i3/.config/i3/config`, `i3/.config/i3/scripts/lib.sh` | dmenu | dmenu | suckless-tools |
+| autorandr | runs the display rule on hotplug | `autorandr/.config/autorandr/predetect` | autorandr | autorandr | autorandr |
 | dex | XDG autostart | `i3/.config/i3/config` | dex | dex-autostart | dex |
-| dunst | notifications | `i3/.config/i3/config` | dunst | dunst | dunst |
 | xss-lock | lock on suspend | `i3/.config/i3/config` | xss-lock | xss-lock | xss-lock |
-| wezterm | `$terminal` | `i3/.config/i3/config` | wezterm | COPR wezfurlong/wezterm-nightly | manual (apt.fury.io/wez repo) |
-| pcmanfm | `$fileManager` | `i3/.config/i3/config` | pcmanfm | pcmanfm | pcmanfm |
-| rofi | launcher, menus | `i3/.config/i3/config`, `i3/.config/i3/scripts/*.sh` | rofi | rofi | rofi |
-| debugpy | `python3 -m venv ~/.local/share/nvim/debugpy && ~/.local/share/nvim/debugpy/bin/pip install debugpy` |
-| js-debug | `curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz \| tar -xz -C ~/.local/share/nvim` (creates `js-debug/`) |
-| netcoredbg | `curl -fsSL https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-linux-amd64.tar.gz \| tar -xz -C ~/.local/share && ln -sf ~/.local/share/netcoredbg/netcoredbg ~/.local/bin/netcoredbg` |
-| Rose Pine GTK theme | `mkdir -p ~/.themes && curl -fsSL https://github.com/rose-pine/gtk/releases/download/v2.2.0/gtk3.tar.gz \| tar -xz --strip-components=1 -C ~/.themes gtk3/rose-pine-gtk` |
-| Rose Pine cursor | `mkdir -p ~/.icons && curl -fsSL https://github.com/rose-pine/cursor/releases/download/v1.1.0/BreezeX-RosePine-Linux.tar.xz \| tar -xJ -C ~/.icons` |
-| networkmanager_dmenu | `$mod+n` | `i3/.config/i3/config` | networkmanager-dmenu | manual | manual |
-| maim | screenshots, lock image | `i3/.config/i3/config`, `i3/.config/i3/scripts/lock-gen.py` | maim | maim | maim |
+| nm-applet | Wi-Fi tray icon | `i3/.config/i3/config` | network-manager-applet | network-manager-applet | network-manager-gnome |
+| ghostty | `$mod+Return` | `i3/.config/i3/config` | ghostty | manual (UNVERIFIED) | manual (UNVERIFIED) |
+| maim | screenshots | `i3/.config/i3/config` | maim | maim | maim |
 | xclip | screenshot to clipboard | `i3/.config/i3/config` | xclip | xclip | xclip |
 | wpctl | volume keys | `i3/.config/i3/config` | wireplumber | wireplumber | wireplumber |
-| brightnessctl | brightness keys | `i3/.config/i3/config` | brightnessctl | brightnessctl | brightnessctl |
-| pactl | audio menus, polybar volume clicks | `i3/.config/i3/scripts/audio-menu.sh`, `audio-switch.sh`, `polybar/.config/polybar/config.ini` | libpulse | pulseaudio-utils | pulseaudio-utils |
-| notify-send | script notifications | `i3/.config/i3/scripts/*.sh`, `i3lock/bin/lock.sh` | libnotify | libnotify | libnotify-bin |
-| mpv | switch sounds | `i3/.config/i3/scripts/audio-switch.sh` | mpv | mpv | mpv |
-| bluetoothctl | bluetooth menu | `i3/.config/i3/scripts/bluetooth-menu.sh` | bluez bluez-utils | bluez | bluez |
-| python3, Pillow, NumPy | lock image | `i3/.config/i3/scripts/lock-gen.py` | python python-pillow python-numpy | python3 python3-pillow python3-numpy | python3 python3-pil python3-numpy |
+| busctl | brightness keys through logind | `i3/.config/i3/scripts/brightness.sh` | systemd | systemd | systemd |
+| pactl | audio picker, Bluetooth audio switch | `i3/.config/i3/scripts/lib.sh` | libpulse | pulseaudio-utils | pulseaudio-utils |
+| bluetoothctl | bluetooth picker | `i3/.config/i3/scripts/bt-dmenu.sh` | bluez bluez-utils | bluez | bluez |
+| notify-send | lock script notifications | `i3lock/bin/lock.sh` | libnotify | libnotify | libnotify-bin |
 | i3lock-color | styled lock screen (falls back to plain i3lock) | `i3lock/bin/lock.sh` | i3lock-color (AUR) | manual (several COPRs exist, none verified) | manual (build from source) |
-| Papirus icons | dunst icon path | `dunst/.config/dunst/dunstrc` | papirus-icon-theme | papirus-icon-theme | papirus-icon-theme |
-| NetworkManager | debugpy | `python3 -m venv ~/.local/share/nvim/debugpy && ~/.local/share/nvim/debugpy/bin/pip install debugpy` |
-| js-debug | `curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz \| tar -xz -C ~/.local/share/nvim` (creates `js-debug/`) |
-| netcoredbg | `curl -fsSL https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-linux-amd64.tar.gz \| tar -xz -C ~/.local/share && ln -sf ~/.local/share/netcoredbg/netcoredbg ~/.local/bin/netcoredbg` |
-| networkmanager_dmenu | n/a | networkmanager | NetworkManager | network-manager |
-
-## polybar package
-
-| Tool | Used by | Where | Arch | Fedora | Debian family |
-| --- | --- | --- | --- | --- | --- |
-| polybar | bar | `polybar/.config/polybar/*` | polybar | polybar | polybar |
-| killall | launcher | `polybar/.config/polybar/launch.sh` | psmisc | psmisc | psmisc |
-| pgrep | launcher | `polybar/.config/polybar/launch.sh` | procps-ng | procps-ng | procps |
+| NetworkManager | network | n/a | networkmanager | NetworkManager | network-manager |
 
 ## Audio
 
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
 | PipeWire | audio server | n/a | pipewire | pipewire | pipewire |
-| PulseAudio shim | pactl, polybar `internal/pulseaudio` | `polybar/.config/polybar/config.ini` | pipewire-pulse | pipewire-pulseaudio | pipewire-pulse |
+| PulseAudio shim | pactl | `i3/.config/i3/scripts/lib.sh` | pipewire-pulse | pipewire-pulseaudio | pipewire-pulse |
 | WirePlumber | session manager, wpctl | `i3/.config/i3/config` | wireplumber | wireplumber | wireplumber |
 
 Do not install `pulseaudio` alongside `pipewire-pulse`. They conflict.
@@ -101,14 +77,14 @@ Do not install `pulseaudio` alongside `pipewire-pulse`. They conflict.
 | Rose Pine GTK theme `rose-pine-gtk` | GTK apps | `gtk/.config/gtk-3.0/settings.ini`, `gtk/.gtkrc-2.0` | rose-pine-gtk-theme (AUR) | manual | manual |
 | Rose Pine cursor `BreezeX-RosePine-Linux` | cursor | `gtk/.icons/default/index.theme`, `xresources/.Xresources` | rose-pine-cursor (AUR) | manual | manual |
 | Papirus icons `Papirus-Dark` | GTK icons, dunst | `gtk/.config/gtk-3.0/settings.ini`, `dunst/.config/dunst/dunstrc` | papirus-icon-theme | papirus-icon-theme | papirus-icon-theme |
-| powerprofilesctl | polybar battery click, `osd.sh profile` | `i3/.config/i3/scripts/osd.sh` | power-profiles-daemon | power-profiles-daemon | power-profiles-daemon |
+| powerprofilesctl | power profile switching | n/a | power-profiles-daemon | power-profiles-daemon | power-profiles-daemon |
 
 ## Fonts
 
 | Font | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
-| JetBrainsMono Nerd Font | i3, polybar, rofi, dunst, lock, wezterm | `i3/.config/i3/config`, `polybar/.config/polybar/config.ini`, `wezterm/.config/wezterm/wezterm.lua` | ttf-jetbrains-mono-nerd | manual | manual |
-| Source Han Sans JP | i3 title font | `i3/.config/i3/config` | adobe-source-han-sans-jp-fonts | adobe-source-han-sans-jp-fonts | not packaged. fonts-noto-cjk has the same glyphs under the name Noto Sans CJK JP. Whether i3 falls back to it: UNVERIFIED |
+| JetBrainsMono Nerd Font | rofi, dunst, lock, wezterm | `i3lock/bin/lock.sh`, `wezterm/.config/wezterm/wezterm.lua` | ttf-jetbrains-mono-nerd | manual | manual |
+| Source Han Sans JP | Japanese UI text | n/a | adobe-source-han-sans-jp-fonts | adobe-source-han-sans-jp-fonts | not packaged. fonts-noto-cjk has the same glyphs under the name Noto Sans CJK JP. Whether i3 falls back to it: UNVERIFIED |
 | Noto Sans CJK JP | wezterm fallback | `wezterm/.config/wezterm/wezterm.lua` | noto-fonts-cjk | google-noto-sans-cjk-fonts | fonts-noto-cjk |
 | Noto Color Emoji | wezterm fallback | `wezterm/.config/wezterm/wezterm.lua` | noto-fonts-emoji | google-noto-color-emoji-fonts | fonts-noto-color-emoji |
 
@@ -238,7 +214,7 @@ Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.
 | Neovim (Debian family) | `curl -fsSL https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz \| sudo tar -xz -C /opt && sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim` |
 | tree-sitter-cli (Debian family) | `rustup run stable cargo install --locked tree-sitter-cli` |
 | npm tools | `npm config set prefix ~/.npm-global && npm install -g prettier eslint_d` |
-| pipx tools | `pipx install autotiling ruff jupytext` (install only the ones your distro lacks) |
+| pipx tools | `pipx install ruff jupytext` (install only the ones your distro lacks) |
 | debugpy | `python3 -m venv ~/.local/share/nvim/debugpy && ~/.local/share/nvim/debugpy/bin/pip install debugpy` |
 | js-debug | `curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz \| tar -xz -C ~/.local/share/nvim` (creates `js-debug/`) |
 | netcoredbg | `curl -fsSL https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-linux-amd64.tar.gz \| tar -xz -C ~/.local/share && ln -sf ~/.local/share/netcoredbg/netcoredbg ~/.local/bin/netcoredbg` |

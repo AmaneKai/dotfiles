@@ -6,7 +6,7 @@ i3 (X11) desktop, shell, and editor configs for Arch, Fedora, and the Debian fam
 
 | Package | Configures | Target |
 | --- | --- | --- |
-| autorandr | polybar relaunch on display change | `~/.config/autorandr/postswitch.d/polybar` |
+| autorandr | runs `display-auto` on monitor hotplug | `~/.config/autorandr/predetect` |
 | dunst | notifications | `~/.config/dunst/dunstrc` |
 | emacs | Emacs, adapted from [rexim/dotfiles](https://github.com/rexim/dotfiles) | `~/.emacs.d/` |
 | fastfetch | system info | `~/.config/fastfetch/` |
@@ -21,7 +21,7 @@ i3 (X11) desktop, shell, and editor configs for Arch, Fedora, and the Debian fam
 | hypridle | idle dim, lock, dpms, suspend | `~/.config/hypr/hypridle.conf` |
 | hyprlock | lock screen | `~/.config/hypr/hyprlock.conf` |
 | hyprpaper | wallpaper | `~/.config/hypr/hyprpaper.conf` |
-| i3 | window manager, audio, bluetooth and power menus, OSD, lock image generator | `~/.config/i3/` |
+| i3 | window manager, dmenu bluetooth and audio pickers, brightness keys | `~/.config/i3/` |
 | i3lock | lock screen script | `~/bin/lock.sh` |
 | kde | Plasma Rose Pine color scheme (`plasma-apply-colorscheme RosePine`) | `~/.local/share/color-schemes/` |
 | kvantum | Library Kvantum Qt theme with paper grain (generated) | `~/.config/Kvantum/` |
@@ -30,9 +30,8 @@ i3 (X11) desktop, shell, and editor configs for Arch, Fedora, and the Debian fam
 | nvim | Neovim | `~/.config/nvim/` |
 | quickshell | library shell: bar, notifications, OSD, launcher ([docs/library-rice.md](docs/library-rice.md)) | `~/.config/quickshell/library/` |
 | picom | optional compositor config, not started by i3 | `~/.config/picom/picom.conf` |
-| polybar | status bar | `~/.config/polybar/` |
 | rofi | launcher theme | `~/.config/rofi/` |
-| scripts | fconv, git-purge, organize-downloads, organize-screenshots, cleanup-dsstore | `~/.local/bin/` |
+| scripts | display-auto, fconv, git-purge, organize-downloads, organize-screenshots, cleanup-dsstore | `~/.local/bin/` |
 | tmux | tmux | `~/.tmux.conf` |
 | wezterm | wezterm terminal (i3 default) | `~/.config/wezterm/wezterm.lua` |
 | xinit | `startx` session: Xresources, input method variables, i3 | `~/.xinitrc` |
@@ -43,7 +42,15 @@ Not stowed: `bin/` (added to PATH by zsh and fish), `system/` (copied to `/etc` 
 
 ## Quick start
 
-Arch or CachyOS with KDE Plasma (Wayland): clone the repo, check out `linux`, run `./bootstrap.sh` (`--dry-run` to preview, `--skip <step>` / `--only <step>` with steps `packages aur stow installers system kde`), then log out and back in. It installs packages, stows `emacs fish ghostty git nvim tmux fastfetch scripts zsh kde`, and sets locale, Japanese layout and input, Roboto Mono and the wallpaper. SSH keys and logins are not restored. The manual steps for i3 and other distros follow.
+Arch or CachyOS: clone the repo, check out `linux`, and run `./bootstrap.sh` from a TTY. Then log out and back in.
+
+- `--dry-run` shows the commands without running them.
+- `--skip <step>` and `--only <step>` select steps. The steps are `packages aur stow installers system i3 kde`.
+- The `i3` step installs the i3 laptop session. See [docs/i3-laptop.md](docs/i3-laptop.md).
+- The `kde` step sets up KDE Plasma (Wayland): Japanese layout and input, Roboto Mono and the wallpaper.
+- The script does not restore SSH keys or logins.
+
+The manual steps for other distros follow.
 
 1. Install packages for your distro: [Arch](docs/install-arch.md), [Fedora](docs/install-fedora.md), [Debian family](docs/install-debian.md).
 2. Clone and check out `linux`. `~/Dotfiles` is the default location; zsh, fish and tmux resolve the real path from the symlinks.
@@ -61,6 +68,7 @@ Arch or CachyOS with KDE Plasma (Wayland): clone the repo, check out `linux`, ru
 | [docs/install-arch.md](docs/install-arch.md) | fresh install on Arch, CachyOS |
 | [docs/install-fedora.md](docs/install-fedora.md) | fresh install on Fedora |
 | [docs/install-debian.md](docs/install-debian.md) | fresh install on Debian, Ubuntu, Mint |
+| [docs/i3-laptop.md](docs/i3-laptop.md) | i3 laptop session: keys, monitor hotplug, keyboard layouts, pickers |
 | [docs/hardware-cf-sv7.md](docs/hardware-cf-sv7.md) | CF-SV7 touchpad, F-keys, Bluetooth, power |
 | [docs/emacs.md](docs/emacs.md) | Emacs beginner guide and keys |
 | [docs/neovim.md](docs/neovim.md) | Neovim plugins, languages, keymaps |

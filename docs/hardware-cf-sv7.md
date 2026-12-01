@@ -93,7 +93,7 @@ The adapter first appeared missing on the audited Arch install: no `/sys/class/b
 | If nothing shows | Check the BIOS wireless / Bluetooth toggle |
 | After it shows | `sudo systemctl enable --now bluetooth` |
 
-`audio-switch.sh airpods` uses the first Bluetooth audio card it finds. No MAC address is hardcoded.
+`bt-dmenu.sh` lists paired devices and makes a connected device the default output once its audio sink appears. No MAC address is hardcoded.
 
 ### Pairing that is remembered
 
@@ -101,19 +101,19 @@ The adapter first appeared missing on the audited Arch install: no `/sys/class/b
 | --- | --- |
 | Symptom | Earbuds must be put in pairing mode every time. `bluetoothctl info <MAC>` shows `Paired: yes` but `Bonded: no`, and `Paired` returns to `no` after a disconnect |
 | Cause | BlueZ 5.87 pairs without bonding when the adapter is not pairable. `Pairable` is off unless a pairing agent runs or `AlwaysPairable = true` is set in `/etc/bluetooth/main.conf` (default `false`). Inferred from `btmgmt info`, whose current settings lacked `bondable`; not yet confirmed by re-pairing |
-| Fix in repo | `i3/.config/i3/scripts/bluetooth-menu.sh` runs `bluetoothctl pairable on`. If the device is paired but not bonded it removes it and scans again (`remove` deletes the device from BlueZ, and `pair` fails with `not available` until it is found again), then pairs, trusts and connects. The notification shows the real error |
+| Pair by hand | `bluetoothctl pairable on`, `scan on`, then `pair <MAC>` and `trust <MAC>`. If the device is paired but not bonded, `remove <MAC>` first and scan again (`pair` fails with `not available` until it is found again) |
 | Fix by hand, system-wide | Set `AlwaysPairable = true` in `/etc/bluetooth/main.conf`, then `sudo systemctl restart bluetooth`. This BlueZ has no `main.conf.d` drop-in |
 | Check | `bluetoothctl info <MAC> \| grep -E 'Paired\|Bonded\|Trusted'` should show all three as `yes` |
 
 Pair once with the earbuds in pairing mode. After `Bonded: yes`, connect from `$mod+Shift+b` without pairing mode.
 
-## Polybar
+## Display and backlight
 
 | Item | Value |
 | --- | --- |
-| Battery | `battery = BAT1`, `adapter = AC` (`polybar/.config/polybar/config.ini:192-193`) |
-| Output | `eDP-1`. `launch.sh` picks the first active `eDP*` output for the `laptop` bar |
-| Tray | `internal/tray` module at the right end |
+| Panel | `eDP-1`, 1920x1200. `display-auto` turns it off while any external monitor is connected |
+| Backlight | `intel_backlight`, max 1020, set through logind by `brightness.sh` |
+| Battery | `BAT1`, adapter `AC` |
 
 ## Video decode
 
@@ -142,7 +142,7 @@ systemctl is-active thermald
 | --- | --- |
 | pipewire, wireplumber, pipewire-pulse | the `pulseaudio` package (conflicts with pipewire-pulse) |
 
-Configs call `wpctl` (i3 volume keys) and `pactl` (menus, polybar).
+Configs call `wpctl` (i3 volume keys) and `pactl` (audio and Bluetooth pickers).
 
 ## Japanese input
 

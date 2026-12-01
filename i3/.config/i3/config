@@ -1,108 +1,87 @@
 set $mod Mod4
-
-font pango:Roboto Mono, JetBrainsMono Nerd Font, Source Han Sans JP 9
-
-for_window [class=".*"] border pixel 1
-default_border pixel 1
-default_floating_border pixel 1
-exec --no-startup-id feh --bg-fill ~/Downloads/png/eclipse.png
-
-gaps inner 0
-gaps outer 0
-
-set $rose-pine-base #191724
-set $rose-pine-text #e0def4
-
-client.focused          $rose-pine-base     $rose-pine-base     $rose-pine-text     $rose-pine-base     $rose-pine-base
-client.focused_inactive $rose-pine-base     $rose-pine-base     $rose-pine-text     $rose-pine-base     $rose-pine-base
-client.unfocused        $rose-pine-base     $rose-pine-base     $rose-pine-text     $rose-pine-base     $rose-pine-base
-client.urgent           $rose-pine-base     $rose-pine-base     $rose-pine-text     $rose-pine-base     $rose-pine-base
-
-set $terminal ghostty
+set $exec exec --no-startup-id
 set $scripts ~/.config/i3/scripts
-set $lock ~/bin/lock.sh
-set $fileManager pcmanfm
-set $menu rofi -show drun -show-icons -theme ~/.config/rofi/rose-pine.rasi
+set $to_clipboard xclip -selection clipboard -t image/png
+set $speaker @DEFAULT_AUDIO_SINK@
+set $mic @DEFAULT_AUDIO_SOURCE@
 
-exec --no-startup-id "sleep 2 && autorandr --change --default laptop"
-exec --no-startup-id rfkill unblock bluetooth
+font pango:monospace 8
+workspace_layout tabbed
+floating_modifier $mod
+tiling_drag modifier titlebar
 
-exec_always --no-startup-id ~/.config/polybar/launch.sh
-exec_always --no-startup-id xrdb -load ~/.Xresources
-exec_always --no-startup-id xsetroot -cursor_name left_ptr
-exec_always --no-startup-id autotiling
+$exec dex --autostart --environment i3
+$exec xss-lock --transfer-sleep-lock -- ~/bin/lock.sh --nofork
+$exec nm-applet
+$exec ~/.local/bin/display-auto
 
-exec --no-startup-id dex --autostart --environment i3
-exec --no-startup-id dunst
-exec --no-startup-id xss-lock --transfer-sleep-lock -- $lock --nofork
+exec_always --no-startup-id gsettings set org.gnome.desktop.interface gtk-theme 'rose-pine-gtk'
+exec_always --no-startup-id gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+exec_always --no-startup-id gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
 
-bindsym $mod+Return exec $terminal
-bindsym $mod+f exec $fileManager
-bindsym $mod+space exec $menu
-bindsym $mod+n exec --no-startup-id networkmanager_dmenu
+bindsym $mod+Return exec ghostty
+bindsym $mod+space $exec dmenu_run
+bindsym $mod+Shift+b $exec $scripts/bt-dmenu.sh
+bindsym $mod+Shift+a $exec $scripts/audio-dmenu.sh
+
+bindsym Print $exec maim | $to_clipboard
+bindsym $mod+Shift+s $exec maim -s | $to_clipboard
+bindsym $mod+Print $exec maim -s | tee ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png | $to_clipboard
+
+bindsym XF86AudioRaiseVolume $exec wpctl set-volume -l 1.0 $speaker 5%+
+bindsym XF86AudioLowerVolume $exec wpctl set-volume $speaker 5%-
+bindsym XF86AudioMute $exec wpctl set-mute $speaker toggle
+bindsym XF86AudioMicMute $exec wpctl set-mute $mic toggle
+bindsym XF86MonBrightnessUp $exec $scripts/brightness.sh up
+bindsym XF86MonBrightnessDown $exec $scripts/brightness.sh down
 
 bindsym $mod+q kill
 bindsym $mod+Shift+space floating toggle
-floating_modifier $mod
-
-bindsym $mod+u exec $lock
-
-bindsym Print exec --no-startup-id maim | xclip -selection clipboard -t image/png
-
-bindsym $mod+Shift+s exec --no-startup-id maim -s | xclip -selection clipboard -t image/png
-
-bindsym $mod+Print exec --no-startup-id maim -s ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
-
-bindsym XF86AudioRaiseVolume exec --no-startup-id $scripts/osd.sh volume up
-bindsym XF86AudioLowerVolume exec --no-startup-id $scripts/osd.sh volume down
-bindsym XF86AudioMute exec --no-startup-id $scripts/osd.sh volume mute
-bindsym XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
-
-bindsym XF86MonBrightnessUp exec --no-startup-id $scripts/osd.sh brightness up
-bindsym XF86MonBrightnessDown exec --no-startup-id $scripts/osd.sh brightness down
-
-bindsym $mod+Shift+a exec --no-startup-id bash $scripts/audio-menu.sh
-bindsym $mod+Shift+f exec $scripts/audio-switch.sh fifine
-bindsym $mod+Shift+d exec $scripts/audio-switch.sh airpods
-bindsym $mod+Shift+t exec $scripts/audio-switch.sh toggle
-bindsym $mod+Shift+b exec --no-startup-id bash $scripts/bluetooth-menu.sh
 
 bindsym $mod+h focus left
 bindsym $mod+j focus down
 bindsym $mod+k focus up
 bindsym $mod+l focus right
-
 bindsym $mod+Shift+h move left
 bindsym $mod+Shift+j move down
 bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
 
-bindsym $mod+1 workspace 1
-bindsym $mod+2 workspace 2
-bindsym $mod+3 workspace 3
-bindsym $mod+4 workspace 4
-bindsym $mod+5 workspace 5
-bindsym $mod+6 workspace 6
-bindsym $mod+7 workspace 7
-bindsym $mod+8 workspace 8
-bindsym $mod+9 workspace 9
-bindsym $mod+0 workspace 10
+bindsym $mod+b split h
+bindsym $mod+v split v
+bindsym $mod+m fullscreen toggle
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+a focus parent
 
-bindsym $mod+Shift+1 move container to workspace 1
-bindsym $mod+Shift+2 move container to workspace 2
-bindsym $mod+Shift+3 move container to workspace 3
-bindsym $mod+Shift+4 move container to workspace 4
-bindsym $mod+Shift+5 move container to workspace 5
-bindsym $mod+Shift+6 move container to workspace 6
-bindsym $mod+Shift+7 move container to workspace 7
-bindsym $mod+Shift+8 move container to workspace 8
-bindsym $mod+Shift+9 move container to workspace 9
-bindsym $mod+Shift+0 move container to workspace 10
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
 
-bindsym $mod+Shift+c reload
-bindsym $mod+Shift+r restart
-bindsym $mod+Shift+e exec --no-startup-id bash $scripts/power-menu.sh
+bindsym $mod+comma focus output left
+bindsym $mod+period focus output right
+bindsym $mod+Shift+comma move workspace to output left
+bindsym $mod+Shift+period move workspace to output right
 
+bindsym $mod+r mode "resize"
 mode "resize" {
     bindsym h resize shrink width 10 px or 10 ppt
     bindsym j resize grow height 10 px or 10 ppt
@@ -111,7 +90,12 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
-bindsym $mod+r mode "resize"
 
-bindsym $mod+Shift+g exec --no-startup-id "i3-msg 'workspace 1; append_layout ~/.config/i3/layouts/grid-2x2.json'"
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'Exit i3?' -B 'Yes, exit i3' 'i3-msg exit'"
 
+bar {
+    status_command i3status
+    font pango:monospace 11
+}

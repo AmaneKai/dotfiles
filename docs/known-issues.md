@@ -7,19 +7,16 @@ Open problems in the configs. Checked 2026-09-28 on branch `linux`; line numbers
 | Item | Effect |
 | --- | --- |
 | synclient decimal options | MinSpeed, MaxSpeed, AccelFactor, CircScrollDelta are not set anywhere. Values unknown |
-| Wallpaper `~/Downloads/png/eclipse.png` | Black background on a fresh machine (`i3/.config/i3/config:8`) |
 | hopes | `prefix t` and `prefix T` open an empty popup until `hopes` is on PATH. Install with `go install github.com/AmaneKai/hopes@latest` |
 
 ## Hardcoded values
 
 | File | Line | Value |
 | --- | --- | --- |
-| `i3/.config/i3/config` | 8 | Wallpaper path |
-| `i3/.config/i3/config` | 21, 24 | `wezterm`, `pcmanfm` |
-| `i3/.config/i3/scripts/audio-switch.sh` | 15-16 | Mic matched by name `FIFINE`. "AirPods" means the first Bluetooth audio card, so any connected headset is used |
-| `polybar/.config/polybar/config.ini` | 146-147 | `BAT1`, `AC` (CF-SV7 names) |
+| `scripts/.local/bin/display-auto` | 5 | Laptop panel `eDP-1` |
+| `i3/.config/i3/scripts/brightness.sh` | 7 | Backlight `intel_backlight` |
+| `system/etc/X11/xorg.conf.d/80-keyboard-layouts.conf` | 11 | Built-in keyboard matched as `AT Translated Set 2 keyboard`; every other keyboard gets `us` |
 | `system/etc/X11/xorg.conf.d/70-synaptics.conf` | 12-15 | Touchpad edges for the CF-SV7 circular pad |
-| `autorandr/.config/autorandr/laptop/` | all | Profile for the CF-SV7 panel (`eDP-1`, 1920x1200). `autorandr --save laptop` on another machine overwrites it in the repo |
 | `bin/tmux-sessionizer` | 3-12 | Search paths `~/Github`, `~/Codes`, `~/College`, `~/Downloads`, `~/Pictures/*`, `~/LBYARCH` |
 | `tmux/.tmux.conf` | 79-82, 84 | Jump keys for `~/Github`, `~/College`, `~/Codes`, `~/Downloads`, `~/LBYARCH` |
 | `tmux/.tmux.conf` | 90 | `hopes` resolved from PATH. A copy in `/usr/local/bin` shadows `$(go env GOPATH)/bin` |
@@ -42,4 +39,4 @@ Open problems in the configs. Checked 2026-09-28 on branch `linux`; line numbers
 | `fconv` and `git-purge` duplicate the `die`, `info`, `success` helpers | Scripts stay standalone and portable |
 | `discord/nocturnal-mod-old.theme.css` | Imports remote CSS from `xcruxiex.github.io` and `discordstyles.github.io`. Needed by the theme |
 | `picom/.config/picom/picom.conf` | Not started by i3. Suspected cause of extreme Brave lag on the CF-SV7 (`backend = "glx"`, `vsync = true`, Intel UHD 620); not confirmed, the lag also went away after a restart. Kept as an opt-in config |
-| i3 reload runs `polybar/launch.sh` (`exec_always`) | Running `launch.sh` by hand at the same moment can start two bars. Run it again to fix |
+| `display-auto` falls back to the newest `/run/user/$UID/xauth_*` cookie | autorandr's hotplug hook copies the environment of any user process, which can be a tmux survivor of an earlier login holding a dead cookie |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One-command recovery for a fresh Arch/CachyOS + KDE Plasma (Wayland) install.
+# One-command recovery for a fresh Arch/CachyOS install: KDE Plasma (Wayland) and the i3 (X11) laptop session.
 # Usage: ./bootstrap.sh [--dry-run] [--skip step[,step...]] [--only step[,step...]]
-# Steps: packages aur stow installers system kde
+# Steps: packages aur stow installers system i3 kde
 # Safe to re-run. Run as your normal user; sudo asks for your password itself.
 set -euo pipefail
 
@@ -21,6 +21,13 @@ PACMAN_PKGS=(
   networkmanager bluez bluez-utils
 )
 AUR_PKGS=(python-jupytext rose-pine-gtk-theme rose-pine-cursor)
+I3_PKGS=(
+  i3-wm i3status dmenu dex xss-lock network-manager-applet
+  xorg-server xorg-xinit xorg-xrandr xf86-input-synaptics autorandr
+  maim xclip libnotify pipewire-pulse wireplumber
+)
+I3_REPO_OR_AUR_PKGS=(i3lock-color)
+I3_STOW_PKGS=(i3 i3lock autorandr)
 
 DRY=0
 SKIP=","
@@ -59,20 +66,32 @@ step_packages() {
   run sudo pacman -Syu --needed --noconfirm "${PACMAN_PKGS[@]}"
 }
 
+install_from_aur() {
+  local p=$1
+  if pacman -Q "$p" >/dev/null 2>&1; then note "$p already installed"; return; fi
+  run mkdir -p "$HOME/aur"
+  [ -d "$HOME/aur/$p" ] || run git clone -q "https://aur.archlinux.org/$p.git" "$HOME/aur/$p"
+  if [ "$DRY" = 1 ]; then note "[dry-run] makepkg -si in ~/aur/$p"; else (cd "$HOME/aur/$p" && makepkg -si --noconfirm --needed); fi
+}
+
+install_from_repo_or_aur() {
+  local p=$1
+  if pacman -Si "$p" >/dev/null 2>&1
+    then run sudo pacman -S --needed --noconfirm "$p"
+    else install_from_aur "$p"
+  fi
+}
+
 step_aur() {
   log "Building AUR packages"
-  run mkdir -p "$HOME/aur"
-  for p in "${AUR_PKGS[@]}"; do
-    if pacman -Q "$p" >/dev/null 2>&1; then note "$p already installed"; continue; fi
-    [ -d "$HOME/aur/$p" ] || run git clone -q "https://aur.archlinux.org/$p.git" "$HOME/aur/$p"
-    if [ "$DRY" = 1 ]; then note "[dry-run] makepkg -si in ~/aur/$p"; else (cd "$HOME/aur/$p" && makepkg -si --noconfirm --needed); fi
-  done
+  local p
+  for p in "${AUR_PKGS[@]}"; do install_from_aur "$p"; done
 }
 
 # Move real files that would block stow aside as *.pre-stow.
 backup_conflicts() {
   local pkg f rel target
-  for pkg in "${STOW_PKGS[@]}"; do
+  for pkg in "$@"; do
     while IFS= read -r -d '' f; do
       rel="${f#"$DOTFILES/$pkg/"}"
       [ "$(basename "$rel")" = jdtls ] && continue
@@ -85,12 +104,26 @@ backup_conflicts() {
   done
 }
 
+stow_packages() {
+  run mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/bin" "$HOME/.emacs.d"
+  backup_conflicts "$@"
+  # jdtls in the repo is an absolute symlink, which stow refuses; ignore it.
+  run stow -d "$DOTFILES" -t "$HOME" --ignore='jdtls' --restow "$@"
+}
+
 step_stow() {
   log "Stowing dotfiles"
-  run mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/bin" "$HOME/.emacs.d"
-  backup_conflicts
-  # jdtls in the repo is an absolute symlink, which stow refuses; ignore it.
-  run stow -d "$DOTFILES" -t "$HOME" --ignore='jdtls' --restow "${STOW_PKGS[@]}"
+  stow_packages "${STOW_PKGS[@]}"
+}
+
+step_i3() {
+  log "i3 session (X11): packages, configs, touchpad, keyboard layouts, monitor hotplug"
+  run sudo pacman -S --needed --noconfirm "${I3_PKGS[@]}"
+  local p
+  for p in "${I3_REPO_OR_AUR_PKGS[@]}"; do install_from_repo_or_aur "$p"; done
+  stow_packages "${I3_STOW_PKGS[@]}"
+  run "$DOTFILES/system/install.sh"
+  run sudo systemctl enable autorandr.service
 }
 
 step_installers() {
@@ -254,7 +287,7 @@ EOF
 }
 
 check_distro
-for s in packages aur stow installers system kde; do
+for s in packages aur stow installers system i3 kde; do
   if want "$s"; then "step_$s"; else note "skipping $s"; fi
 done
 

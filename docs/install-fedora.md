@@ -26,10 +26,10 @@ sudo dnf copr enable -y scottames/ghostty
 
 ## 3. Packages by group
 
-X11 session (i3, polybar, system):
+X11 session (i3, system):
 
 ```bash
-sudo dnf install -y xorg-x11-server-Xorg xorg-x11-xinit xrdb xsetroot xrandr xev xorg-x11-drv-synaptics-legacy
+sudo dnf install -y xorg-x11-server-Xorg xorg-x11-xinit xrdb xrandr xev xorg-x11-drv-synaptics-legacy
 ```
 
 KDE X11 session (optional, only to keep Plasma on X11). If dnf reports a file conflict with `kmime`, remove the old `kmime` package first:
@@ -47,11 +47,10 @@ sudo dnf install -y pipewire pipewire-pulseaudio wireplumber pulseaudio-utils
 i3:
 
 ```bash
-sudo dnf install -y i3 feh autorandr util-linux dex-autostart dunst xss-lock wezterm pcmanfm rofi NetworkManager maim xclip brightnessctl libnotify mpv bluez python3 python3-pillow python3-numpy papirus-icon-theme python3-gobject NetworkManager-libnm pipx
-pipx install autotiling
-sudo curl -fsSL -o /usr/local/bin/networkmanager_dmenu https://raw.githubusercontent.com/firecat53/networkmanager-dmenu/main/networkmanager_dmenu
-sudo chmod +x /usr/local/bin/networkmanager_dmenu
+sudo dnf install -y i3 i3status dmenu autorandr dex-autostart xss-lock network-manager-applet NetworkManager maim xclip libnotify bluez papirus-icon-theme
 ```
+
+ghostty is not packaged here; install it from https://ghostty.org/docs/install/binary (UNVERIFIED for this distro).
 
 i3lock (i3lock-color, needed by `lock.sh`). Not in Fedora. Several COPRs exist (`lxdes/i3lock-color`, `tokariew/i3lock-color`, others), none verified. Build from source:
 
@@ -62,12 +61,6 @@ cd ~/src/i3lock-color
 ```
 
 Build dependencies for Fedora: see the i3lock-color README (UNVERIFIED).
-
-polybar:
-
-```bash
-sudo dnf install -y polybar psmisc procps-ng python3
-```
 
 Fonts:
 
@@ -204,12 +197,12 @@ mkdir -p ~/.config ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.local/bin ~/bin ~/.ico
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
 mv ~/.xinitrc ~/.xinitrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock kde nmdmenu nvim picom polybar rofi scripts tmux wezterm xinit xresources zsh
+stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock kde nmdmenu nvim picom rofi scripts tmux wezterm xinit xresources zsh
 ```
 
 ## 9. System files
 
-Copies `system/etc/` into `/etc` (synaptics config) and keeps numbered backups of replaced files.
+Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and keeps numbered backups of replaced files.
 
 ```bash
 ~/Dotfiles/system/install.sh
@@ -222,10 +215,10 @@ Copies `system/etc/` into `/etc` (synaptics config) and keeps numbered backups o
 ## 11. Machine-specific
 
 ```bash
-mkdir -p ~/Downloads/png ~/Pictures
+mkdir -p ~/Pictures
 ```
 
-Put the wallpaper at `~/Downloads/png/eclipse.png`. Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
+Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
 
 KDE only: stop the Baloo indexer.
 
@@ -239,10 +232,10 @@ balooctl6 disable
 sudo reboot
 ```
 
-Log into the i3 session, or on a tty run `startx`. On the CF-SV7 the `laptop` autorandr profile is already in the repo. On another machine, save your own (this overwrites the repo copy):
+Log into the i3 session, or on a tty run `startx`. Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
 
 ```bash
-autorandr --save laptop
+sudo systemctl enable autorandr.service
 ```
 
 ## 13. Verify
