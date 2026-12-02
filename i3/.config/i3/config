@@ -10,10 +10,10 @@ workspace_layout tabbed
 floating_modifier $mod
 tiling_drag modifier titlebar
 
+$exec ~/.local/bin/display-auto
 $exec dex --autostart --environment i3
 $exec xss-lock --transfer-sleep-lock -- ~/bin/lock.sh --nofork
 $exec nm-applet
-$exec ~/.local/bin/display-auto
 
 exec_always --no-startup-id gsettings set org.gnome.desktop.interface gtk-theme 'rose-pine-gtk'
 exec_always --no-startup-id gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'

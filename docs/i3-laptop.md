@@ -8,6 +8,7 @@ It explains what the session does, how to install it, and how each part works.
 | Feature | Behavior |
 | --- | --- |
 | Monitor hotplug | Any external monitor becomes the only screen. Unplug it and the laptop panel comes back. |
+| Zoom | An external monitor uses 100% zoom (96 DPI). The laptop panel uses 125% (120 DPI). |
 | Keyboard layouts | The built-in keyboard uses JIS 106. Every other keyboard uses US. |
 | Touchpad | The round touchpad scrolls when you slide a finger around its edge. |
 | Bluetooth picker | A dmenu list connects or disconnects paired devices. |
@@ -83,7 +84,8 @@ The package names are in [packages.md](packages.md).
 
 - If an external monitor is connected, the script shows only that monitor. It uses the monitor's preferred mode and makes it primary.
 - If no external monitor is connected, the script shows only the laptop panel.
-- If the screens already match the rule, the script does nothing. This prevents flicker.
+- The script sets the zoom for the screen it shows: `EXTERNAL_DPI` (96) for an external monitor, `LAPTOP_DPI` (120) for the laptop panel.
+- If the screens and the zoom already match the rule, the script does nothing. This prevents flicker.
 
 The trigger works like this:
 
@@ -92,7 +94,12 @@ The trigger works like this:
 3. autorandr runs its `predetect` hook, `autorandr/.config/autorandr/predetect`.
 4. The hook runs `display-auto` inside your X session.
 
-i3 also runs `display-auto` at login.
+i3 also runs `display-auto` at login. It is the first command that i3 starts.
+
+Zoom is the `Xft.dpi` value in the X resource database.
+When the value changes, `display-auto` restarts i3 in place so that the bar and the window titles use it. Your windows stay open.
+A running program keeps its old zoom until you restart it. New programs use the new zoom.
+To change a zoom level, edit `LAPTOP_DPI` or `EXTERNAL_DPI` at the top of the script.
 
 autorandr copies its environment from one of your running processes.
 That process can hold an old X cookie from an earlier login, for example a tmux server.

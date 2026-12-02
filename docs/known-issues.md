@@ -13,7 +13,7 @@ Open problems in the configs. Checked 2026-09-28 on branch `linux`; line numbers
 
 | File | Line | Value |
 | --- | --- | --- |
-| `scripts/.local/bin/display-auto` | 5 | Laptop panel `eDP-1` |
+| `scripts/.local/bin/display-auto` | 5-7 | Laptop panel `eDP-1`, laptop zoom 120 DPI, external monitor zoom 96 DPI |
 | `i3/.config/i3/scripts/brightness.sh` | 7 | Backlight `intel_backlight` |
 | `system/etc/X11/xorg.conf.d/80-keyboard-layouts.conf` | 11 | Built-in keyboard matched as `AT Translated Set 2 keyboard`; every other keyboard gets `us` |
 | `system/etc/X11/xorg.conf.d/70-synaptics.conf` | 12-15 | Touchpad edges for the CF-SV7 circular pad |

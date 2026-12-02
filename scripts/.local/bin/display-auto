@@ -3,6 +3,8 @@
 set -euo pipefail
 
 readonly LAPTOP_OUTPUT="eDP-1"
+readonly LAPTOP_DPI=120
+readonly EXTERNAL_DPI=96
 
 fail() {
   printf 'display-auto: %s\n' "$1" >&2
@@ -45,14 +47,41 @@ show_only() {
   xrandr "${arguments[@]}"
 }
 
+dpi_for() {
+  if [[ $1 == "$LAPTOP_OUTPUT" ]]
+    then echo "$LAPTOP_DPI"
+    else echo "$EXTERNAL_DPI"
+  fi
+}
+
+current_dpi() {
+  xrdb -query | awk '$1 == "Xft.dpi:" { print $2 }'
+}
+
+restart_i3_to_rescale() {
+  pgrep -xu "$(id -u)" i3 > /dev/null || return 0
+  env -u I3SOCK i3-msg restart > /dev/null
+}
+
+apply_dpi() {
+  local dpi=$1
+  [[ $(current_dpi) == "$dpi" ]] && return 0
+  echo "Xft.dpi: $dpi" | xrdb -merge
+  restart_i3_to_rescale
+}
+
 main() {
-  command -v xrandr > /dev/null || fail "missing dependency: xrandr"
+  local dependency
+  for dependency in xrandr xrdb; do
+    command -v "$dependency" > /dev/null || fail "missing dependency: $dependency"
+  done
   export DISPLAY=${DISPLAY:-:0}
   can_reach_x || adopt_live_x_cookie || fail "can't reach X on $DISPLAY"
   local state target
   state=$(xrandr --query)
   target=$(preferred_output "$state")
   shows_only "$state" "$target" || show_only "$state" "$target"
+  apply_dpi "$(dpi_for "$target")"
 }
 
 main "$@"
