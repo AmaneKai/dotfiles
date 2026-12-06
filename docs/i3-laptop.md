@@ -39,6 +39,24 @@ The session adds no daemons and no themes. It uses dmenu, i3bar and i3-nagbar, w
 
 The other keys are the i3 defaults with vim directions (`h j k l`).
 
+### Windows in a workspace
+
+Every new window becomes a tab, because the config sets `workspace_layout tabbed`.
+To see two windows at once, press `$mod+b` or `$mod+v` before you open the second program.
+
+| Key | Action |
+| --- | --- |
+| `$mod+h` / `j` / `k` / `l` | Focus the window on the left, below, above or on the right. In a tab bar, left and right switch tabs. |
+| `$mod+Shift+h` / `j` / `k` / `l` | Move the window in that direction. |
+| `$mod+b` / `$mod+v` | Make the next window open beside or below the focused one. |
+| `$mod+w` / `$mod+s` / `$mod+e` | Set the container to tabbed, to stacking, or toggle the split direction. |
+| `$mod+a` | Focus the parent container, to move or change a whole group. |
+| `$mod+m` | Toggle fullscreen. |
+| `$mod+Shift+space` | Toggle floating. |
+| `$mod+r` | Enter resize mode. |
+| `$mod+q` | Close the window. |
+| `$mod+1` to `$mod+0` | Go to workspace 1 to 10. Add `Shift` to send the focused window there. |
+
 ## Install on a fresh machine
 
 You need Arch or CachyOS, a normal user with sudo, and this repo at `~/Dotfiles`.
