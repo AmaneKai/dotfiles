@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-readonly LAPTOP_OUTPUT="eDP-1"
+readonly LAPTOP_PATTERN="^(eDP|LVDS|DSI)"
 readonly LAPTOP_DPI=120
 readonly EXTERNAL_DPI=96
 
@@ -23,10 +23,18 @@ adopt_live_x_cookie() {
   return 1
 }
 
+is_laptop_output() {
+  [[ $1 =~ $LAPTOP_PATTERN ]]
+}
+
+laptop_output() {
+  awk -v pattern="$LAPTOP_PATTERN" '$1 ~ pattern { print $1; exit }' <<< "$1"
+}
+
 preferred_output() {
-  awk -v laptop="$LAPTOP_OUTPUT" '
-    $2 == "connected" && $1 != laptop { print $1; found = 1; exit }
-    END { if (!found) print laptop }' <<< "$1"
+  awk -v pattern="$LAPTOP_PATTERN" '
+    $2 == "connected" && $1 !~ pattern { print $1; found = 1; exit }
+    END { if (!found) exit 1 }' <<< "$1" || laptop_output "$1"
 }
 
 shows_only() {
@@ -48,7 +56,7 @@ show_only() {
 }
 
 dpi_for() {
-  if [[ $1 == "$LAPTOP_OUTPUT" ]]
+  if is_laptop_output "$1"
     then echo "$LAPTOP_DPI"
     else echo "$EXTERNAL_DPI"
   fi

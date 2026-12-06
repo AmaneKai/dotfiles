@@ -1,6 +1,6 @@
 # i3 laptop session
 
-This guide covers the minimal i3 (X11) session on the Panasonic CF-SV7.
+This guide covers the minimal i3 (X11) session on the ASUS ROG Zephyrus G14 (GA401QC).
 It explains what the session does, how to install it, and how each part works.
 
 ## What you get
@@ -9,8 +9,8 @@ It explains what the session does, how to install it, and how each part works.
 | --- | --- |
 | Monitor hotplug | Any external monitor becomes the only screen. Unplug it and the laptop panel comes back. |
 | Zoom | An external monitor uses 100% zoom (96 DPI). The laptop panel uses 125% (120 DPI). |
-| Keyboard layouts | The built-in keyboard uses JIS 106. Every other keyboard uses US. |
-| Touchpad | The round touchpad scrolls when you slide a finger around its edge. |
+| Keyboard layout | US on every keyboard. |
+| Touchpad | Tap to click, natural scrolling, palm rejection while typing (libinput). |
 | Bluetooth picker | A dmenu list connects or disconnects paired devices. |
 | Audio picker | A dmenu list sets the default output and the default microphone. |
 | Media keys | Volume, mute, microphone mute and brightness keys work. |
@@ -39,6 +39,24 @@ The session adds no daemons and no themes. It uses dmenu, i3bar and i3-nagbar, w
 
 The other keys are the i3 defaults with vim directions (`h j k l`).
 
+### Windows in a workspace
+
+Every new window becomes a tab, because the config sets `workspace_layout tabbed`.
+To see two windows at once, press `$mod+b` or `$mod+v` before you open the second program.
+
+| Key | Action |
+| --- | --- |
+| `$mod+h` / `j` / `k` / `l` | Focus the window on the left, below, above or on the right. In a tab bar, left and right switch tabs. |
+| `$mod+Shift+h` / `j` / `k` / `l` | Move the window in that direction. |
+| `$mod+b` / `$mod+v` | Make the next window open beside or below the focused one. |
+| `$mod+w` / `$mod+s` / `$mod+e` | Set the container to tabbed, to stacking, or toggle the split direction. |
+| `$mod+a` | Focus the parent container, to move or change a whole group. |
+| `$mod+m` | Toggle fullscreen. |
+| `$mod+Shift+space` | Toggle floating. |
+| `$mod+r` | Enter resize mode. |
+| `$mod+q` | Close the window. |
+| `$mod+1` to `$mod+0` | Go to workspace 1 to 10. Add `Shift` to send the focused window there. |
+
 ## Install on a fresh machine
 
 You need Arch or CachyOS, a normal user with sudo, and this repo at `~/Dotfiles`.
@@ -57,7 +75,7 @@ The `i3` step does these tasks:
 
 1. Installs the packages in `I3_PKGS` and `i3lock-color`.
 2. Stows the `i3`, `i3lock` and `autorandr` packages.
-3. Runs `system/install.sh`. This script copies the touchpad and keyboard files to `/etc/X11/xorg.conf.d/`.
+3. Runs `system/install.sh`. This script copies the touchpad file to `/etc/X11/xorg.conf.d/`.
 4. Enables `autorandr.service`. This service runs the display rule when you plug in a monitor.
 
 The `stow` step stows `scripts`, which holds `display-auto`.
@@ -69,8 +87,7 @@ Run these commands in the i3 session to check the install:
 | `readlink -f ~/.config/i3/config` | `/home/<you>/Dotfiles/i3/.config/i3/config` |
 | `readlink -f ~/.local/bin/display-auto` | `/home/<you>/Dotfiles/scripts/.local/bin/display-auto` |
 | `systemctl is-enabled autorandr.service` | `enabled` |
-| `synclient -l \| grep CircularScrolling` | `CircularScrolling = 1` |
-| `ls /etc/X11/xorg.conf.d/` | includes `70-synaptics.conf` and `80-keyboard-layouts.conf` |
+| `ls /etc/X11/xorg.conf.d/` | includes `70-touchpad.conf` |
 | `display-auto && xrandr \| grep primary` | the external monitor if one is connected, else `eDP-1` |
 
 For Fedora or the Debian family, follow the install guide for your distro.
@@ -106,21 +123,10 @@ That process can hold an old X cookie from an earlier login, for example a tmux 
 An X cookie is the file that gives a program access to the display.
 When the copied cookie fails, `display-auto` tries the newest cookie in `/run/user/$UID/`.
 
-### Keyboard layouts
-
-`system/etc/X11/xorg.conf.d/80-keyboard-layouts.conf` gives each keyboard its own layout.
-
-- The first section gives every keyboard the US layout.
-- The second section matches the built-in keyboard by name and gives it JIS 106.
-
-Later sections override earlier ones. X applies the layout when a keyboard connects.
-You need to restart X once after you install the file. After that, you never restart for a new keyboard.
-
 ### Touchpad
 
-`system/etc/X11/xorg.conf.d/70-synaptics.conf` loads the synaptics driver for the touchpad.
-The libinput driver cannot do circular scrolling. The synaptics driver can.
-The file sets the edge values for the round CF-SV7 touchpad.
+`system/etc/X11/xorg.conf.d/70-touchpad.conf` sets libinput options for the ELAN touchpad: tap to click, natural scrolling and disable-while-typing.
+Restart X once after you install the file.
 
 ### Bluetooth picker
 
@@ -135,7 +141,7 @@ If an audio output appears, the script makes it the default output.
 If the connection fails, i3-nagbar shows a warning.
 
 The picker does not pair new devices. Pair a new device once with `bluetoothctl`.
-See the Bluetooth section in [hardware-cf-sv7.md](hardware-cf-sv7.md).
+See the Bluetooth section in [hardware-g14.md](hardware-g14.md).
 
 ### Audio picker
 
@@ -172,8 +178,7 @@ The script never sets the backlight to zero.
 | `i3/.config/i3/scripts/` | Pickers, brightness script and shared helpers. |
 | `scripts/.local/bin/display-auto` | Display rule. |
 | `autorandr/.config/autorandr/predetect` | Hotplug hook that runs `display-auto`. |
-| `system/etc/X11/xorg.conf.d/70-synaptics.conf` | Touchpad driver and circular scrolling. |
-| `system/etc/X11/xorg.conf.d/80-keyboard-layouts.conf` | Layout for each keyboard. |
+| `system/etc/X11/xorg.conf.d/70-touchpad.conf` | Touchpad options. |
 | `i3lock/bin/lock.sh` | Lock screen. xss-lock runs it before sleep. |
 
 ## Code standards

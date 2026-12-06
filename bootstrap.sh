@@ -23,11 +23,11 @@ PACMAN_PKGS=(
 AUR_PKGS=(python-jupytext rose-pine-gtk-theme rose-pine-cursor)
 I3_PKGS=(
   i3-wm i3status dmenu dex xss-lock network-manager-applet
-  xorg-server xorg-xinit xorg-xrandr xf86-input-synaptics autorandr
-  maim xclip libnotify pipewire-pulse wireplumber
+  xorg-server xorg-xinit xorg-xrandr xorg-xrdb xf86-input-libinput autorandr
+  maim xclip libnotify dunst pipewire-pulse wireplumber
 )
 I3_REPO_OR_AUR_PKGS=(i3lock-color)
-I3_STOW_PKGS=(i3 i3lock autorandr)
+I3_STOW_PKGS=(i3 i3lock autorandr dunst)
 
 DRY=0
 SKIP=","
@@ -53,7 +53,7 @@ kw()   { run kwriteconfig6 "$@"; }
 
 check_distro() {
   . /etc/os-release
-  case " $ID $ID_LIKE " in
+  case " $ID ${ID_LIKE:-} " in
     *" arch "*|*" cachyos "*) ;;
     *) echo "This script supports Arch/CachyOS only (found: $ID)."
        echo "Follow docs/install-fedora.md or docs/install-debian.md instead."; exit 1 ;;
@@ -192,8 +192,8 @@ step_system() {
   local u=en_US.UTF-8
   run sudo localectl set-locale LANG=$u LC_ADDRESS=$u LC_IDENTIFICATION=$u LC_MEASUREMENT=$u LC_MONETARY=$u LC_NAME=$u LC_NUMERIC=$u LC_PAPER=$u LC_TELEPHONE=$u LC_TIME=$u
 
-  run sudo localectl set-keymap jp106
-  run sudo localectl set-x11-keymap jp jp106 "" terminate:ctrl_alt_bksp
+  run sudo localectl set-keymap us
+  run sudo localectl set-x11-keymap us pc105 "" terminate:ctrl_alt_bksp
 }
 
 step_kde() {

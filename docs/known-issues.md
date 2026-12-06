@@ -6,17 +6,14 @@ Open problems in the configs. Checked 2026-09-28 on branch `linux`; line numbers
 
 | Item | Effect |
 | --- | --- |
-| synclient decimal options | MinSpeed, MaxSpeed, AccelFactor, CircScrollDelta are not set anywhere. Values unknown |
 | hopes | `prefix t` and `prefix T` open an empty popup until `hopes` is on PATH. Install with `go install github.com/AmaneKai/hopes@latest` |
 
 ## Hardcoded values
 
 | File | Line | Value |
 | --- | --- | --- |
-| `scripts/.local/bin/display-auto` | 5-7 | Laptop panel `eDP-1`, laptop zoom 120 DPI, external monitor zoom 96 DPI |
-| `i3/.config/i3/scripts/brightness.sh` | 7 | Backlight `intel_backlight` |
-| `system/etc/X11/xorg.conf.d/80-keyboard-layouts.conf` | 11 | Built-in keyboard matched as `AT Translated Set 2 keyboard`; every other keyboard gets `us` |
-| `system/etc/X11/xorg.conf.d/70-synaptics.conf` | 12-15 | Touchpad edges for the CF-SV7 circular pad |
+| `scripts/.local/bin/display-auto` | 5-7 | Laptop panel matched by name (`eDP`, `LVDS`, `DSI`), laptop zoom 120 DPI, external monitor zoom 96 DPI |
+| `system/etc/X11/xorg.conf.d/70-touchpad.conf` | all | libinput touchpad: tap, natural scrolling |
 | `bin/tmux-sessionizer` | 3-12 | Search paths `~/Github`, `~/Codes`, `~/College`, `~/Downloads`, `~/Pictures/*`, `~/LBYARCH` |
 | `tmux/.tmux.conf` | 79-82, 84 | Jump keys for `~/Github`, `~/College`, `~/Codes`, `~/Downloads`, `~/LBYARCH` |
 | `tmux/.tmux.conf` | 90 | `hopes` resolved from PATH. A copy in `/usr/local/bin` shadows `$(go env GOPATH)/bin` |
@@ -28,7 +25,6 @@ Open problems in the configs. Checked 2026-09-28 on branch `linux`; line numbers
 | `git/.gitconfig` | 3 | Email `carlosranara0@gmail.com` |
 | `git/.gitconfig` | 6 | `credential.helper = store` saves tokens in plain text in `~/.git-credentials` |
 | `rofi/.config/rofi/themes/*.rasi` | font line | `Cartograph CF 12`, not installed. These themes are unused |
-| `extras/g14-power/g14-power` | 867, 978 | `pacman` hints. Tool is for an ASUS G14, not the CF-SV7 |
 
 ## Design tradeoffs kept
 

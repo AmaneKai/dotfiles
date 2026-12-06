@@ -69,7 +69,7 @@ The manual steps for other distros follow.
 | [docs/install-fedora.md](docs/install-fedora.md) | fresh install on Fedora |
 | [docs/install-debian.md](docs/install-debian.md) | fresh install on Debian, Ubuntu, Mint |
 | [docs/i3-laptop.md](docs/i3-laptop.md) | i3 laptop session: keys, monitor hotplug, keyboard layouts, pickers |
-| [docs/hardware-cf-sv7.md](docs/hardware-cf-sv7.md) | CF-SV7 touchpad, F-keys, Bluetooth, power |
+| [docs/hardware-g14.md](docs/hardware-g14.md) | ASUS Zephyrus G14 hardware, touchpad, GPU, power |
 | [docs/emacs.md](docs/emacs.md) | Emacs beginner guide and keys |
 | [docs/neovim.md](docs/neovim.md) | Neovim plugins, languages, keymaps |
 | [docs/library-rice.md](docs/library-rice.md) | Hyprland library rice: layout, shell IPC, quirks |
