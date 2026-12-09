@@ -19,6 +19,7 @@ vim.opt.relativenumber = true
 vim.opt.termguicolors = true
 vim.opt.cursorline    = true
 vim.opt.scrolloff     = 8
+vim.opt.showcmd       = false
 vim.opt.signcolumn    = "yes"
 vim.opt.colorcolumn   = "100"
 vim.opt.isfname:append("@-@")
@@ -41,14 +42,8 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 
 vim.diagnostic.config({
-  virtual_text = { prefix = "●", spacing = 4 },
-  signs = {
-    text = {
-      [vim.diagnostic.severity.ERROR] = " ",
-      [vim.diagnostic.severity.WARN]  = " ",[vim.diagnostic.severity.HINT]  = "󰠠 ",
-      [vim.diagnostic.severity.INFO]  = " ",
-    },
-  },
+  virtual_text = false,
+  signs = false,
   update_in_insert = false,
   underline        = true,
   severity_sort    = true,

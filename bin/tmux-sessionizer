@@ -8,7 +8,9 @@ SEARCH_PATHS=(
     "$HOME/Downloads"
     "$HOME/Pictures/Recordings/"
     "$HOME/Pictures/Screenshots/"
-    "$HOME/LBYARCH"
+    "$HOME/Projects/"
+    "$HOME/Projects/Slottle-co/"
+    "$HOME/Projects/GitPeak-Labs/"
 )
 
 list_potential_sessions() {
