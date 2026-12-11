@@ -6,7 +6,7 @@ Shell, terminal and editor configs for macOS, managed with GNU stow. The Linux s
 
 | Package | Configures | Target |
 | --- | --- | --- |
-| aerospace | AeroSpace tiling, tabbed (accordion) by default like the g14-i3 session | `~/.config/aerospace/aerospace.toml` |
+| aerospace | AeroSpace tiling, tabbed (accordion) by default like the g14-i3 session; menu bar tabs come from rifo (`~/Github/rifo`) | `~/.config/aerospace/aerospace.toml` |
 | emacs | Emacs, adapted from [rexim/dotfiles](https://github.com/rexim/dotfiles) | `~/.emacs.d/` |
 | ghostty | ghostty terminal | `~/.config/ghostty/config` |
 | git | git user and aliases | `~/.gitconfig` |
@@ -16,7 +16,7 @@ Shell, terminal and editor configs for macOS, managed with GNU stow. The Linux s
 | tmux | tmux | `~/.tmux.conf` |
 | zsh | zsh with oh-my-zsh | `~/.zshrc` |
 
-Not stowed: `bin/` (added to `PATH` by zsh), `discord/` (copy by hand), `aerospace-tabs/` (menu bar list of the windows in the current AeroSpace workspace, and `alt+h/l` to cycle them; build with `aerospace-tabs/build.sh`, AeroSpace starts it at login).
+Not stowed: `bin/` (added to `PATH` by zsh), `discord/` (copy by hand).
 
 ## Quick start
 

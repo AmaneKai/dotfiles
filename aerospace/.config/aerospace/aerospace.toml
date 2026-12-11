@@ -11,9 +11,9 @@ accordion-padding = 0
 
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-after-startup-command = ['exec-and-forget ~/.local/bin/aerospace-tabs']
-on-focus-changed = ['exec-and-forget ~/.local/bin/aerospace-tabs refresh']
-exec-on-workspace-change = ['/bin/bash', '-c', '~/.local/bin/aerospace-tabs refresh']
+after-startup-command = ['exec-and-forget ~/.local/bin/rifo']
+on-focus-changed = ['exec-and-forget ~/.local/bin/rifo refresh']
+exec-on-workspace-change = ['/bin/bash', '-c', '~/.local/bin/rifo refresh']
 
 [gaps]
 inner.horizontal = 0
@@ -25,21 +25,25 @@ outer.right = 0
 
 [mode.main.binding]
 alt-enter = 'exec-and-forget open -na Ghostty'
-alt-q = 'close'
-alt-shift-space = 'layout floating tiling'
+alt-q = ['close', 'exec-and-forget ~/.local/bin/rifo refresh']
+alt-shift-space = ['layout floating tiling', 'exec-and-forget ~/.local/bin/rifo refresh']
 
 alt-j = 'focus --boundaries-action wrap-around-the-workspace down'
 alt-k = 'focus --boundaries-action wrap-around-the-workspace up'
-alt-shift-j = 'move down'
-alt-shift-k = 'move up'
+alt-shift-j = ['move down', 'exec-and-forget ~/.local/bin/rifo refresh']
+alt-shift-k = ['move up', 'exec-and-forget ~/.local/bin/rifo refresh']
 
-alt-b = 'split horizontal'
-alt-v = 'split vertical'
-alt-shift-f = ['flatten-workspace-tree', 'layout h_accordion']
+alt-b = ['split horizontal', 'exec-and-forget ~/.local/bin/rifo refresh']
+alt-v = ['split vertical', 'exec-and-forget ~/.local/bin/rifo refresh']
+alt-shift-f = [
+    'flatten-workspace-tree',
+    'layout h_accordion',
+    'exec-and-forget ~/.local/bin/rifo refresh',
+]
 alt-m = 'fullscreen'
-alt-s = 'layout v_accordion'
-alt-w = 'layout h_accordion'
-alt-e = 'layout tiles horizontal vertical'
+alt-s = ['layout v_accordion', 'exec-and-forget ~/.local/bin/rifo refresh']
+alt-w = ['layout h_accordion', 'exec-and-forget ~/.local/bin/rifo refresh']
+alt-e = ['layout tiles horizontal vertical', 'exec-and-forget ~/.local/bin/rifo refresh']
 
 alt-1 = 'workspace 1'
 alt-2 = 'workspace 2'
