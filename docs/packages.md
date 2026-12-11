@@ -51,6 +51,12 @@ Legend:
 
 `pbcopy` ships with macOS.
 
+## aerospace
+
+| Tool | Used by | Where | Kind | Name |
+| --- | --- | --- | --- | --- |
+| AeroSpace | window manager | `aerospace/.config/aerospace/aerospace.toml` | cask | nikitabobko/tap/aerospace |
+
 ## ghostty
 
 | Tool | Used by | Where | Kind | Name |
