@@ -35,6 +35,7 @@ alt-shift-k = 'move up'
 
 alt-b = 'split horizontal'
 alt-v = 'split vertical'
+alt-shift-f = ['flatten-workspace-tree', 'layout h_accordion']
 alt-m = 'fullscreen'
 alt-s = 'layout v_accordion'
 alt-w = 'layout h_accordion'
