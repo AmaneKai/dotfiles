@@ -130,17 +130,17 @@ Restart X once after you install the file.
 
 ### Bluetooth picker
 
-`i3/.config/i3/scripts/bt-dmenu.sh` lists the paired devices.
+`i3/.config/i3/scripts/bt-dmenu.sh` lists the known devices and a `+ Scan for new devices` entry.
 A filled dot (●) marks a connected device. An empty dot (○) marks a disconnected device.
 
-- Select a disconnected device to connect it.
+- Select `+ Scan for new devices` to scan for 10 seconds with the adapter pairable, then the menu reopens.
+- Select a disconnected device to connect it. A device that is not bonded is paired and trusted first, so it must be in pairing mode.
 - Select a connected device to disconnect it.
 
 After a connection, the script waits for an audio output from the device.
 If an audio output appears, the script makes it the default output.
 If the connection fails, i3-nagbar shows a warning.
 
-The picker does not pair new devices. Pair a new device once with `bluetoothctl`.
 See the Bluetooth section in [hardware-g14.md](hardware-g14.md).
 
 ### Audio picker
