@@ -40,6 +40,9 @@ vim.opt.clipboard  = "unnamedplus"
 vim.opt.backspace  = "indent,eol,start"
 vim.opt.splitright = true
 vim.opt.splitbelow = true
+vim.opt.inccommand = "split"
+vim.opt.laststatus = 3
+vim.opt.winborder  = "rounded"
 
 vim.diagnostic.config({
   virtual_text = false,

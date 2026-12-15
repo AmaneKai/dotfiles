@@ -22,7 +22,15 @@ return {
       end,
     })
 
-    vim.keymap.set("n", "gu", "<cmd>diffget //2<CR>", { desc = "Get diff from target (left)" })
-    vim.keymap.set("n", "gh", "<cmd>diffget //3<CR>", { desc = "Get diff from merge (right)" })
+    -- only take over gu/gh in diff mode, otherwise they keep their builtin meaning
+    local function diffget_or(keys, side)
+      return function()
+        return vim.wo.diff and ("<cmd>diffget //" .. side .. "<CR>") or keys
+      end
+    end
+    vim.keymap.set("n", "gu", diffget_or("gu", 2),
+      { expr = true, desc = "Get diff from target (left)" })
+    vim.keymap.set("n", "gh", diffget_or("gh", 3),
+      { expr = true, desc = "Get diff from merge (right)" })
   end,
 }
