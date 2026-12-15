@@ -119,3 +119,5 @@ fi
 
 # bun completions
 [ -s "/Users/callo/.bun/_bun" ] && source "/Users/callo/.bun/_bun"
+
+[ -f "/Users/callo/.ghcup/env" ] && . "/Users/callo/.ghcup/env" # ghcup-env
