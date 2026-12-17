@@ -1,0 +1,4 @@
+# Rifo settings. See docs/config.example in the rifo repository for everything.
+
+# A new window in the running Ghostty.
+terminal osascript -e 'if application "Ghostty" is running then tell application "Ghostty" to new window' -e 'tell application "Ghostty" to activate'
