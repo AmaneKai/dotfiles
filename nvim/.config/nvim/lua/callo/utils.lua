@@ -7,7 +7,8 @@ local function edit_new_file(prompt, base_dir)
 end
 
 function M.new_relative_file()
-  edit_new_file("New file (relative to current): ", vim.fn.expand("%:p:h"))
+  local oil_dir = vim.bo.filetype == "oil" and require("oil").get_current_dir()
+  edit_new_file("New file (relative to current): ", oil_dir or vim.fn.expand("%:p:h"))
 end
 
 function M.new_root_file()

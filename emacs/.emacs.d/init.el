@@ -88,28 +88,34 @@
 (add-hook 'haskell-mode-hook 'interactive-haskell-mode)
 (add-hook 'haskell-mode-hook 'haskell-doc-mode)
 
-(require 'basm-mode)
+;;; Local modes, loaded on first use
+(autoload 'basm-mode "basm-mode" nil t)
+(autoload 'fasm-mode "fasm-mode" nil t)
+(autoload 'porth-mode "porth-mode" nil t)
+(autoload 'noq-mode "noq-mode" nil t)
+(autoload 'jai-mode "jai-mode" nil t)
+(autoload 'simpc-mode "simpc-mode" nil t)
+(autoload 'teal-mode "teal-mode" nil t)
+(autoload 'umka-mode "umka-mode" nil t)
+(autoload 'c3-mode "c3-mode" nil t)
 
-(require 'fasm-mode)
+(add-to-list 'auto-mode-alist '("\\.\\(b\\|h\\)asm\\'" . basm-mode))
 (add-to-list 'auto-mode-alist '("\\.asm\\'" . fasm-mode))
-
-(require 'porth-mode)
-
-(require 'noq-mode)
-
-(require 'jai-mode)
-
-(require 'simpc-mode)
+(add-to-list 'auto-mode-alist '("\\.porth\\'" . porth-mode))
+(add-to-list 'auto-mode-alist '("\\.noq\\'" . noq-mode))
+(add-to-list 'auto-mode-alist '("\\.jai\\'" . jai-mode))
 (add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
 (add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.tl\\'" . teal-mode))
+(add-to-list 'auto-mode-alist '("\\.um\\'" . umka-mode))
+(add-to-list 'auto-mode-alist '("\\.c3i?\\'" . c3-mode))
 
-(require 'teal-mode)
-
-(require 'tatr)
-
-(require 'umka-mode)
-
-(require 'c3-mode)
+(dolist (command '(tatr-create-from-title
+                   tatr-create-from-todo-at-point
+                   tatr-find-by-huid
+                   tatr-grep-referers
+                   tatr-copy-huid-to-clipboard))
+  (autoload command "tatr" nil t))
 
 ;;; Whitespace mode
 (defun rc/set-up-whitespace-handling ()
@@ -318,6 +324,15 @@
               (setq-local fill-paragraph-function 'astyle-buffer))))
 
 (require 'compile)
+
+(defun rc/compile-or-recompile ()
+  (interactive)
+  (if (get-buffer "*compilation*")
+      (recompile)
+    (call-interactively #'compile)))
+
+(global-set-key (kbd "<f5>") #'rc/compile-or-recompile)
+(global-set-key (kbd "<f6>") #'compile)
 
 ;; pascalik.pas(24,44) Error: Can't evaluate constant expression
 
