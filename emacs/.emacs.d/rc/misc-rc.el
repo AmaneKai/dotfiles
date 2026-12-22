@@ -1,14 +1,14 @@
+;;; misc-rc.el --- general settings and small commands -*- lexical-binding: t; -*-
+
 (require 'ansi-color)
 
 (global-set-key (kbd "C-x C-g") 'find-file-at-point)
 (global-set-key (kbd "C-c i m") 'imenu)
 
-(setq-default inhibit-splash-screen t
-              make-backup-files nil
+(setq-default make-backup-files nil
               tab-width 4
               indent-tabs-mode nil
-              compilation-scroll-output t
-              visible-bell (equal system-type 'windows-nt))
+              compilation-scroll-output t)
 
 (defun rc/colorize-compilation-buffer ()
   (read-only-mode 'toggle)
@@ -78,7 +78,7 @@ by using nxml's indentation rules."
   (save-excursion
     (nxml-mode)
     (goto-char begin)
-    (while (search-forward-regexp "\>[ \\t]*\<" nil t) 
+    (while (search-forward-regexp ">[ \\t]*<" nil t)
       (backward-char) (insert "\n"))
     (indent-region begin end))
   (message "Ah, much better!"))
@@ -88,7 +88,7 @@ by using nxml's indentation rules."
   "Replace newline chars in current paragraph by single spaces.
 This command does the inverse of `fill-paragraph'."
   (interactive)
-  (let ((fill-column 90002000)) ; 90002000 is just random. you can use `most-positive-fixnum'
+  (let ((fill-column most-positive-fixnum))
     (fill-paragraph nil)))
 
 (global-set-key (kbd "C-c M-q") 'rc/unfill-paragraph)
@@ -98,21 +98,21 @@ This command does the inverse of `fill-paragraph'."
   (add-to-list 'load-path default-directory))
 
 (defconst rc/frame-transparency 85)
+(defconst rc/frame-opaque 100)
 
 (defun rc/toggle-transparency ()
   (interactive)
-  (let ((frame-alpha (frame-parameter nil 'alpha)))
-    (if (or (not frame-alpha)
-            (= (cadr frame-alpha) 100))
-        (set-frame-parameter nil 'alpha
-                             `(,rc/frame-transparency
-                               ,rc/frame-transparency))
-      (set-frame-parameter nil 'alpha '(100 100)))))
+  (let* ((opaque (list rc/frame-opaque rc/frame-opaque))
+         (current (or (frame-parameter nil 'alpha) opaque)))
+    (set-frame-parameter nil 'alpha
+                         (if (equal current opaque)
+                             (list rc/frame-transparency rc/frame-transparency)
+                           opaque))))
 
 (defun rc/duplicate-line ()
   "Duplicate current line"
   (interactive)
-  (let ((column (- (point) (point-at-bol)))
+  (let ((column (- (point) (pos-bol)))
         (line (let ((s (thing-at-point 'line t)))
                 (if s (string-remove-suffix "\n" s) ""))))
     (move-end-of-line 1)
@@ -136,9 +136,6 @@ This command does the inverse of `fill-paragraph'."
   (rgrep (buffer-substring-no-properties beg end) "*" (pwd)))
 
 (global-set-key (kbd "C-x p s") 'rc/rgrep-selected)
-
-;;; A little hack which fixes a problem with meta key in fluxbox under VNC.
-(setq x-alt-keysym 'meta)
 
 (setq confirm-kill-emacs 'y-or-n-p)
 

@@ -1,2 +1,4 @@
-#!/bin/bash
-find ~ -name '.DS_Store' -type f -delete 2>/dev/null
+#!/usr/bin/env bash
+# Deletes the .DS_Store files Finder leaves under the home folder.
+
+find "$HOME" -name .DS_Store -type f -delete 2>/dev/null || true  # unreadable folders are normal

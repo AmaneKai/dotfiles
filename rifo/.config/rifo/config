@@ -2,3 +2,44 @@
 
 # A new window in the running Ghostty.
 terminal osascript -e 'if application "Ghostty" is running then tell application "Ghostty" to new window' -e 'tell application "Ghostty" to activate'
+
+# Keys: Command, except alt-enter (new terminal, rifo's default), since many apps use cmd-enter.
+unbind alt-h
+unbind alt-l
+unbind alt-shift-h
+unbind alt-shift-l
+unbind alt-shift-space
+bind cmd-h prev
+bind cmd-l next
+bind cmd-shift-h move-prev
+bind cmd-shift-l move-next
+bind cmd-shift-space toggle-float
+
+# The keys look like the divider: | and -.
+unbind alt-shift-b
+unbind alt-shift-v
+bind cmd-shift-backslash split-side-by-side
+bind cmd-shift-minus split-stacked
+
+# Not used: tab numbers, last window, close, resize, fill, scratchpad, the screen keys and
+# reload (run `rifo reload-config` instead).
+unbind alt-1
+unbind alt-2
+unbind alt-3
+unbind alt-4
+unbind alt-5
+unbind alt-6
+unbind alt-7
+unbind alt-8
+unbind alt-9
+unbind alt-tab
+unbind alt-shift-c
+unbind alt-q
+unbind alt-r
+unbind alt-m
+unbind alt-minus
+unbind alt-shift-minus
+unbind alt-comma
+unbind alt-period
+unbind alt-shift-comma
+unbind alt-shift-period

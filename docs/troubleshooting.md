@@ -10,18 +10,25 @@ Symptom, cause, fix.
 | `tmux-sessionizer: command not found` | `~/Dotfiles/bin` not on `PATH`, or repo cloned elsewhere | `.zshrc` resolves the repo from its own symlink. Run `exec zsh` and check `echo $DOTFILES` |
 | `ls` prints an eza error about `--icons` | Old alias `eza --icons` on a newer eza | Repo uses `--icons=auto`. Restow zsh if an old copy is linked |
 | `git purge` only deletes the local branch | A `purge` git alias shadows the `git-purge` script | Remove the alias from `~/.gitconfig`. The repo config has none |
-| Files in `~/Downloads` move on every new shell | `.zshrc` runs `organize-downloads` on macOS | Expected behavior of the config |
+| Files in `~/Downloads` move by themselves | `.zshrc` runs `tidy` once a day, which sorts files older than a day | Expected. Remove `tidy` from the end of `.zshrc` to stop it |
 | `~/Pictures` top-level files move into `other/` | `organize-screenshots` sorts everything left at the top level | Expected behavior of the config |
-| `anifetch: command not found` when running `fastfetch` | The `fastfetch` alias runs `anifetch` with a relative path | Run it from a directory containing `anifetch/`, or remove the alias |
 
 ## tmux
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Selection does not reach the macOS clipboard | Older config piped to `xclip` | Restow tmux. The config pipes to `pbcopy` |
-| `prefix t` popup closes at once | `~/.cargo/bin/hopes` missing | Install hopes (source UNVERIFIED) |
+| `prefix t` popup closes at once | hopes is missing | Run `hopes` in a shell: the error names the path it expects |
 | `prefix f` or the jump keys do nothing | `$DOTFILES` unset in tmux | `tmux source-file ~/.tmux.conf`. The config sets it from the `~/.tmux.conf` symlink |
-| `prefix L` opens nothing | `~/LBYARCH` does not exist | Create it or remove the binding |
+| `prefix L` opens nothing | `~/Projects` does not exist | Create it or remove the binding |
+
+## Windows and launcher
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A rifo key does nothing | A mistake in the config, or another app took the key | Run `rifo reload-config`, then read the end of `~/Library/Logs/rifo.log` |
+| `⌘Space` opens Spotlight | Spotlight still has the shortcut | Turn it off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight |
+| `C-SPC` does nothing in Emacs | macOS uses it to switch input sources | Turn off "Select the previous input source" in the same place, under Input Sources |
 
 ## Neovim
 
@@ -36,12 +43,9 @@ Symptom, cause, fix.
 | Debug session starts and exits at once | Adapter not installed or not at the expected path | Check `dlv version`, `netcoredbg --version`, `ls ~/.local/share/nvim/js-debug/src/dapDebugServer.js`, `~/.local/share/nvim/debugpy/bin/python -c "import debugpy"` |
 | C, C++ or Rust debugging cannot start | `gdb` does not run on Apple silicon | No fix in the repo. lldb is not configured |
 | C, C++ or Rust breakpoints never hit | Binary built without debug info | Build with `-g` (C, C++) or a debug profile (`cargo build`) |
-| md-peek fails to open | Server dependencies missing | `cd ~/.local/share/nvim/lazy/md-peek.nvim/server && npm install` |
 | ipynb-peek fails to open | Server dependencies missing | `cd ~/.local/share/nvim/lazy/ipynb-peek.nvim/server && bun install` |
 | markdown-preview build fails | yarn install through `npx` failed | `cd ~/.local/share/nvim/lazy/markdown-preview.nvim/app && npx --yes yarn install` |
 | Notebook kernel not found | No kernel for the project `.venv` | `nbkernel` in the project directory |
-| live-server build fails | `npm install -g` needs a writable prefix | `npm config set prefix ~/.npm-global` |
-| Typst preview does not start | typst-preview.nvim binaries not downloaded | `:lua require("typst-preview").update()`, then `<leader>ty` |
 
 ## Stow
 

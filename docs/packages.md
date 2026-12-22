@@ -35,9 +35,9 @@ Legend:
 | bun | PATH, completions | `zsh/.zshrc` | formula | bun |
 | rustup | `~/.cargo/env` | `zsh/.zshrc` | formula | rustup |
 | uv | `nbinit`, `nbkernel` | `zsh/.zshrc` | formula | uv |
-| emacs | `em`, `emg` | `zsh/.zshrc` | formula | emacs |
+| Emacs | `emacs`, which runs `/Applications/Emacs.app` | `zsh/.zshrc` | cask | emacs-app |
 | ctags | `ctags` alias to `/opt/homebrew/bin/ctags` | `zsh/.zshrc` | formula | universal-ctags |
-| node, npm | `~/.npm-global/bin` on PATH, live-server, md-peek | `zsh/.zshrc` | formula | node |
+| node, npm | `~/.npm-global/bin` on PATH | `zsh/.zshrc` | formula | node |
 | jupytext | `jupy` | `zsh/.zshrc` | formula | jupytext |
 
 ## tmux
@@ -47,15 +47,16 @@ Legend:
 | tmux | multiplexer | `tmux/.tmux.conf` | formula | tmux |
 | fzf | tmux-sessionizer picker | `bin/tmux-sessionizer` | formula | fzf |
 | sesh | `prefix f` picker, running sessions and `sesh.toml` projects (optional, falls back to fzf list) | `bin/tmux-sessionizer` | formula | sesh |
-| hopes | `prefix t` popup | `tmux/.tmux.conf` | manual | `~/.cargo/bin/hopes`, source UNVERIFIED |
+| hopes | `prefix t` popup | `bin/hopes` | manual | `github.com/AmaneKai/hopes`, expected at `~/go/bin/hopes` |
 
 `pbcopy` ships with macOS.
 
-## aerospace
+## rifo and pobu
 
 | Tool | Used by | Where | Kind | Name |
 | --- | --- | --- | --- | --- |
-| AeroSpace | window manager | `aerospace/.config/aerospace/aerospace.toml` | cask | nikitabobko/tap/aerospace |
+| Rifo | tabbed windows | `rifo/.config/rifo/config` | formula | amanekai/tap/rifo |
+| Pobu | launcher | `pobu/.config/pobu/config` | formula | amanekai/tap/pobu |
 
 ## ghostty
 
@@ -79,8 +80,7 @@ Legend:
 | ipython | iron.nvim REPL | `lua/plugins/python.lua` | formula | ipython |
 | jupytext | `.ipynb` as `.py` | `lua/plugins/python.lua` | formula | jupytext |
 | bun | ipynb-peek server | `lua/plugins/ipynb-peek.lua` | formula | bun |
-| node, npm | markdown-preview, md-peek, live-server, js-debug | `lua/plugins/markdown.lua`, `md-peek.lua`, `liveserver.lua`, `dap.lua` | formula | node |
-| Brave | live-server opens `brave browser` | `lua/plugins/liveserver.lua` | cask | brave-browser |
+| node, npm | markdown-preview, js-debug | `lua/plugins/markdown.lua`, `dap.lua` | formula | node |
 | gdb | C, C++, Rust debugging | `lua/plugins/dap.lua` | formula | gdb, does not run on Apple silicon, UNVERIFIED on Intel |
 | jdtls | Java language server | `after/ftplugin/java.lua` | formula | jdtls |
 | delve | Go debugging | `lua/plugins/dap.lua` | formula | delve |
@@ -88,17 +88,18 @@ Legend:
 | js-debug | JavaScript, TypeScript debugging | `lua/plugins/dap.lua` | manual | see Manual installs |
 | netcoredbg | C# debugging | `lua/plugins/dap.lua` | manual | see Manual installs |
 
-Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.lua`). Lombok is optional: place `lombok.jar` at `~/.local/share/lombok/lombok.jar`. typst-preview.nvim downloads its own binaries (`lua/plugins/typst.lua`). Debug adapter paths in `dap.lua` match the Manual installs recipes.
+Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.lua`). Lombok is optional: place `lombok.jar` at `~/.local/share/lombok/lombok.jar`. Debug adapter paths in `dap.lua` match the Manual installs recipes.
 
 ## scripts
 
 | Tool | Used by | Where | Kind | Name |
 | --- | --- | --- | --- | --- |
-| ffmpeg, ffprobe | fconv | `scripts/.local/bin/fconv` | formula | ffmpeg |
-| bc | fconv Discord mode | `scripts/.local/bin/fconv` | formula | bc |
-| LibreOffice | fconv documents | `scripts/.local/bin/fconv` | cask | libreoffice |
+| fconv | Converting media and documents | its own repo, [AmaneKai/fconv](https://github.com/AmaneKai/fconv) | go | `go install github.com/AmaneKai/fconv@latest` |
+| ffmpeg, ffprobe | fconv | media | formula | ffmpeg |
+| ImageMagick | fconv | WebP, as Homebrew's ffmpeg is built without it | formula | imagemagick |
+| LibreOffice | fconv | documents | cask | libreoffice |
 
-`git-purge`, `organize-downloads`, `organize-screenshots` and `cleanup-dsstore` use only macOS tools.
+`git-purge`, `tidy`, `organize-downloads`, `organize-screenshots` and `cleanup-dsstore` use only git and macOS tools.
 
 ## Manual installs
 

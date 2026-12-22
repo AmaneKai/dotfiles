@@ -1,40 +1,148 @@
-# Dotfiles
+<div align="center">
+  <h1 align="center">Dotfiles</h1>
+  <p><i>one repo, one <code>stow</code></i>: my shell, terminal, editors and window keys for macOS.</p>
 
-Shell, terminal and editor configs for macOS, managed with GNU stow. The Linux setup lives on the `linux` branch. The two branches never merge.
+<a href="https://www.apple.com/macos/"><img src="https://img.shields.io/badge/macOS-Apple%20silicon-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS" /></a>
+<a href="https://www.gnu.org/software/stow/"><img src="https://img.shields.io/badge/GNU-Stow-A42E2B?style=flat-square&logo=gnu&logoColor=white" alt="GNU Stow" /></a>
+<a href="https://neovim.io/"><img src="https://img.shields.io/badge/Neovim-0.12%2B-57A143?style=flat-square&logo=neovim&logoColor=white" alt="Neovim" /></a>
+<a href="https://www.gnu.org/software/emacs/"><img src="https://img.shields.io/badge/Emacs-31-7F5AB6?style=flat-square&logo=gnuemacs&logoColor=white" alt="Emacs" /></a>
 
-## Stow packages
+</div>
 
-| Package | Configures | Target |
-| --- | --- | --- |
-| aerospace | AeroSpace tiling, tabbed (accordion) by default like the g14-i3 session; menu bar tabs come from rifo (`~/Github/rifo`) | `~/.config/aerospace/aerospace.toml` |
-| emacs | Emacs, adapted from [rexim/dotfiles](https://github.com/rexim/dotfiles) | `~/.emacs.d/` |
-| ghostty | ghostty terminal | `~/.config/ghostty/config` |
-| git | git user and aliases | `~/.gitconfig` |
-| nvim | Neovim | `~/.config/nvim/` |
-| scripts | fconv, git-purge, organize-downloads, organize-screenshots, cleanup-dsstore | `~/.local/bin/` |
-| superfile | superfile (`spf`) | `~/Library/Application Support/superfile/` |
-| tmux | tmux | `~/.tmux.conf` |
-| zsh | zsh with oh-my-zsh | `~/.zshrc` |
+---
 
-Not stowed: `bin/` (added to `PATH` by zsh), `discord/` (copy by hand).
+## What This Is
 
-## Quick start
+The settings I use every day, kept in git and linked into place with GNU Stow.
 
-1. Install packages: [docs/install-macos.md](docs/install-macos.md).
-2. Clone to `~/Dotfiles`. zsh and tmux resolve the real path from the symlinks.
-3. Run `mkdir -p ~/.config ~/.local/bin ~/.emacs.d`.
-4. From `~/Dotfiles`, run `stow emacs ghostty git nvim scripts tmux zsh`.
-5. Run `exec zsh`, then start `nvim` once so lazy.nvim installs plugins.
-6. Run the verify table at the end of the install guide.
+1. Each folder is a **package** that mirrors the home folder. `stow zsh` links
+   `zsh/.zshrc` to `~/.zshrc`.
+2. Editing a file here changes the live one, because the live one is a link to it.
+3. The keys are planned together, so the window manager, the launcher, tmux and Emacs rarely
+   want the same one.
 
-## Docs
+This branch is for macOS. The Linux setup is on the `linux` branch, and the two never merge.
+
+## Design
+
+```mermaid
+flowchart LR
+  repo[("~/Dotfiles")] -->|stow| home["Links in ~ and ~/.config"]
+  home --> windows["rifo, pobu<br/>windows and launcher"]
+  home --> terminal["ghostty, zsh, tmux"]
+  home --> editors["Neovim, Emacs"]
+  repo -->|"bin/ on PATH"| terminal
+```
+
+- **Command moves windows, Option belongs to Emacs:** rifo and pobu use `⌘`, so left Option is
+  free to be Meta. The one exception is `⌥Enter`.
+- **One tmux session per project:** `⌃F` in the shell picks a folder and opens or returns to
+  its session.
+- **Two editors, familiar keys:** in Emacs, `C-c` stands in for Neovim's `Space` leader, so
+  `C-c p f` finds a file as `<leader>pf` does.
+
+## Packages
+
+| Package | Configures | Linked to |
+| :------ | :--------- | :-------- |
+| `emacs` | Emacs, adapted from [rexim/dotfiles](https://github.com/rexim/dotfiles) | `~/.emacs.d/` |
+| `ghostty` | Ghostty, the terminal | `~/.config/ghostty/` |
+| `git` | Name, email and aliases | `~/.gitconfig` |
+| `nvim` | Neovim | `~/.config/nvim/` |
+| `pobu` | [Pobu](https://github.com/AmaneKai/pobu), the launcher | `~/.config/pobu/config` |
+| `rifo` | [Rifo](https://github.com/AmaneKai/rifo), tabbed windows | `~/.config/rifo/config` |
+| `scripts` | Small commands, listed below | `~/.local/bin/` |
+| `superfile` | superfile (`spf`), the file manager | `~/Library/Application Support/superfile/` |
+| `tmux` | tmux | `~/.tmux.conf` |
+| `zsh` | zsh with oh-my-zsh | `~/.zshrc` |
+
+Two folders are not packages: `bin/` is put on `PATH` by zsh, and the theme in `discord/` is
+copied by hand.
+
+## Keys
+
+**Windows and apps**
+
+| Keys | Action |
+| :--- | :----- |
+| `⌘H` / `⌘L` | Previous / next tab |
+| `⌘⇧H` / `⌘⇧L` | Move the tab left / right |
+| `⌘⇧Space` | Float the window, or put it back |
+| `⌘⇧\` / `⌘⇧-` | Split side by side / stacked |
+| `⌥Enter` | New terminal |
+| `⌘Space` | Launcher |
+
+**tmux**, after the prefix `⌃A`
+
+| Keys | Action |
+| :--- | :----- |
+| `h` `j` `k` `l` | Go to the pane in that direction; with `⌥`, resize |
+| `"` / `%` | Split stacked / side by side |
+| `f` | Pick a project |
+| `G` `C` `O` `D` `H` `L` | Go to `~/Github`, `~/College`, `~/Codes`, `~/Downloads`, this repo, `~/Projects` |
+| `g` | Scratch terminal that keeps running when hidden |
+| `e` / `t` | File manager / hopes, in a popup |
+| `r` | Reload the config |
+
+The editors have their own guides: [Emacs](docs/emacs.md) and [Neovim](docs/neovim.md).
+
+## Commands
+
+| Command | What it does |
+| :------ | :----------- |
+| `git purge <branch>` | Deletes a branch here and on the remote |
+| `tmux-sessionizer` | The project picker behind `⌃F` |
+| `nbinit`, `nbkernel` | Set up a Python environment and its notebook kernel |
+| `tidy` | Runs the three below, at most once a day; `tidy --now` runs them right away |
+| `organize-downloads` | Sorts `~/Downloads` into folders by file type, leaving files newer than a day |
+| `organize-screenshots` | Sorts the files in `~/Pictures` |
+| `cleanup-dsstore` | Deletes `.DS_Store` files under the home folder |
+
+The converter, [fconv](https://github.com/AmaneKai/fconv), has its own repo.
+
+**`tidy` starts by itself** with the first shell of the day. Remove it from the end of
+`zsh/.zshrc` if you do not want files moved for you.
+
+## Quick Setup
+
+**Prerequisites:** Apple silicon and [Homebrew](https://brew.sh). On a new Mac, follow the
+[install guide](docs/install-macos.md) instead: it also installs every tool.
+
+```bash
+git clone https://github.com/AmaneKai/dotfiles.git ~/Dotfiles
+cd ~/Dotfiles
+mkdir -p ~/.config/{rifo,pobu} ~/.local/bin ~/.emacs.d
+stow emacs ghostty git nvim pobu rifo scripts tmux zsh
+exec zsh
+```
+
+Change `git/.gitconfig` first if you are not me. Stow stops if a real file is in the way: move
+that file, then run it again.
+
+| Task | Command |
+| :--- | :------ |
+| Preview the links | `stow -n -v <package>` |
+| Remove a package's links | `stow -D <package>` |
+| Reload zsh | `exec zsh` |
+| Reload tmux | `⌃A` then `r` |
+| Reload rifo or pobu | `rifo reload-config`, `pobu reload-config` |
+
+## Limitations
+
+- Apple silicon only: some paths assume Homebrew is in `/opt/homebrew`.
+- Some folders, such as `~/College`, are specific to my Mac. They are listed in the
+  [known issues](docs/known-issues.md).
+- `⌘Space` needs Spotlight's shortcut turned off, and `C-SPC` in Emacs needs the input source
+  shortcut turned off. Both are in System Settings › Keyboard › Keyboard Shortcuts.
+- `⌘H` and `⌘L` no longer hide the app or focus the browser's address bar.
+
+## Documentation
 
 | File | Content |
-| --- | --- |
-| [docs/packages.md](docs/packages.md) | tool to Homebrew name matrix, single source of truth |
-| [docs/install-macos.md](docs/install-macos.md) | fresh install on macOS |
-| [docs/emacs.md](docs/emacs.md) | Emacs beginner guide and keys |
-| [docs/neovim.md](docs/neovim.md) | Neovim plugins, languages, keymaps |
-| [docs/fconv.md](docs/fconv.md) | fconv converter usage |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | symptom, cause, fix |
-| [docs/known-issues.md](docs/known-issues.md) | bugs and hardcoded values in configs |
+| :--- | :------ |
+| [install-macos.md](docs/install-macos.md) | A new Mac, from nothing |
+| [packages.md](docs/packages.md) | Every tool, what uses it and its Homebrew name |
+| [emacs.md](docs/emacs.md) | Emacs guide for beginners |
+| [neovim.md](docs/neovim.md) | Neovim plugins, languages and keys |
+| [troubleshooting.md](docs/troubleshooting.md) | Symptom, cause, fix |
+| [known-issues.md](docs/known-issues.md) | Open problems and values to change |

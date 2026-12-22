@@ -18,17 +18,19 @@ Config in `nvim/.config/nvim`. Plugin manager: lazy.nvim. Leader: `Space`. Local
 | nvim-telescope/telescope.nvim | fuzzy finder | `lua/plugins/telescope.lua` |
 | ThePrimeagen/harpoon (`harpoon2`) | file marks | `lua/plugins/harpoon.lua` |
 | tpope/vim-fugitive | git | `lua/plugins/fugitive.lua` |
-| mbbill/undotree | undo tree | `lua/plugins/undotree.lua` |
+| nvim.undotree (built in) | undo tree | `lua/callo/remap.lua` |
+| stevearc/oil.nvim | file explorer with Emacs dired keys | `lua/plugins/oil.lua`, `lua/callo/dired/` |
+| lewis6991/gitsigns.nvim | git signs, blame on the current line | `lua/plugins/gitsigns.lua` |
+| stevearc/quicker.nvim | editable quickfix list | `lua/plugins/quicker.lua` |
+| nvim-mini/mini.surround | add, delete, replace surroundings | `lua/plugins/surround.lua` |
 | windwp/nvim-autopairs, nvim-ts-autotag | brackets, HTML tags | `lua/plugins/autopairs.lua` |
 | mattn/emmet-vim | HTML expansion | `lua/plugins/emmet.lua` |
 | NvChad/nvim-colorizer.lua | color previews | `lua/plugins/tailwind.lua` |
 | rose-pine/neovim, folke/tokyonight.nvim | colorschemes (rose-pine active) | `lua/plugins/colors.lua` |
 | Vigemus/iron.nvim, goerz/jupytext.vim | Python REPL, notebooks as `.py` | `lua/plugins/python.lua` |
 | AmaneKai/ipynb-peek.nvim | notebook preview | `lua/plugins/ipynb-peek.lua` |
-| AmaneKai/md-peek.nvim | Markdown preview | `lua/plugins/md-peek.lua` |
 | iamcco/markdown-preview.nvim | Markdown preview in browser | `lua/plugins/markdown.lua` |
-| chomosuke/typst-preview.nvim | Typst preview | `lua/plugins/typst.lua` |
-| barrettruth/live-server.nvim | HTML live reload | `lua/plugins/liveserver.lua` |
+| brianhuster/live-preview.nvim | live preview of HTML, Markdown, AsciiDoc and SVG | `lua/plugins/live-preview.lua` |
 | spell-config (local) | prose keymaps, built-in `spell` off (ltex_plus checks instead) | `lua/plugins/spell.lua` |
 
 ## Languages
@@ -53,7 +55,7 @@ Language servers:
 | Server | Languages | Source |
 | --- | --- | --- |
 | clangd, gopls, pyright, lua_ls, ts_ls, tinymist | C and C++, Go, Python, Lua, JavaScript and TypeScript, Typst | mason (`ensure_installed`), enabled with `vim.lsp.enable` |
-| ltex_plus (ltex-ls-plus) | grammar and spelling for Markdown, text, TeX, Typst | mason (`ensure_installed`), enabled with `vim.lsp.enable` |
+| ltex_plus (ltex-ls-plus) | grammar and spelling for Markdown and Typst | mason (`ensure_installed`), enabled with `vim.lsp.enable` |
 | jdtls | Java | `jdtls` on `PATH`, started per buffer by `after/ftplugin/java.lua` |
 
 ltex_plus is LanguageTool: `en-US`, picky rules on (`enablePickyRules` in `lua/plugins/lsp.lua`). Custom words go in `nvim/.config/nvim/spell/ltex-dictionary.txt`, one per line, read at startup. "Add to dictionary" in the code action lasts only for the session. The first start is slow while the server loads.
@@ -70,18 +72,19 @@ Adapter locations:
 
 Launch configs: C, C++, Rust and C# prompt for the program path (C# starts in `bin/Debug/`). JavaScript and TypeScript launch the current file or attach to a process. Python and Go use the configs from nvim-dap-python and nvim-dap-go.
 
-Treesitter parsers: vimdoc, javascript, typescript, lua, rust, jsdoc, bash, html, css, tsx, json, go, markdown, markdown_inline, kotlin, svelte, python.
+Treesitter parsers: vimdoc, javascript, typescript, lua, rust, jsdoc, bash, html, css, tsx, json, go, markdown, markdown_inline, kotlin, svelte, python, c, cpp, c_sharp.
 
 ## Keymaps: general
 
 | Key | Mode | Action |
 | --- | --- | --- |
-| `<leader>pv` | n | netrw explorer |
-| `<leader>pr` | n | netrw at cwd |
+| `<leader>pv` | n | dired (oil.nvim) in the current folder |
+| `<leader>pr` | n | dired in the project root |
 | `<leader>nf` | n | new file relative to current file |
 | `<leader>nF` | n | new file from cwd |
 | `J`, `K` | v | move selection down, up |
 | `J` | n | join lines, keep cursor |
+| `U` | n | redo |
 | `<C-d>`, `<C-u>`, `n`, `N` | n | scroll or search, centered |
 | `<leader>p` | x | paste without yanking |
 | `<leader>y`, `<leader>Y` | n, v | yank to clipboard |
@@ -128,6 +131,20 @@ Set on attach, buffer-local.
 | `<C-e>` | harpoon menu |
 | `<C-h>`, `<C-n>`, `<C-s>`, `<C-t>` | harpoon 1 to 4 |
 
+## Keymaps: dired
+
+`<leader>pv` opens the folder as a list with Emacs dired's single-key commands.
+
+| Key | Action |
+| --- | --- |
+| `R`, `C` | rename, copy |
+| `+` | make a directory |
+| `%` | new file |
+| `i` or `<C-x><C-q>` | edit the names as text |
+| `<C-c><C-c>`, `<C-c><C-k>` | save, abort the edit |
+
+Deleted files go to the Trash. The rest of the keys are in `lua/callo/dired/init.lua`.
+
 ## Keymaps: debug
 
 | Key | Action |
@@ -158,10 +175,7 @@ Set on attach, buffer-local.
 | Key | Action | Scope |
 | --- | --- | --- |
 | `<leader>md` | markdown-preview toggle | Markdown |
-| `<leader>mo`, `<leader>mc`, `<leader>mp` | md-peek open, close, toggle | Markdown |
-| `<leader>mr`, `<leader>mm` | md-peek refresh, outline | Markdown |
-| `<leader>ty`, `<leader>tc`, `<leader>ts` | Typst preview start, stop, sync cursor | Typst |
-| `<leader>ls`, `<leader>lc` | live server start, stop | global |
+| `<leader>ls`, `<leader>lc` | live preview start, stop | global |
 | `<leader>jj`, `<leader>jf` | iron send line, file | global |
 | `<leader>jr` | iron send selection (v) | global |
 | `<leader>jc`, `<leader>ja` | iron send `# %%` cell, all cells | global |
@@ -192,7 +206,6 @@ Set on attach, buffer-local.
 | Files | Trigger |
 | --- | --- |
 | `*.html`, `*.css`, `*.js` | text change, insert leave |
-| Typst buffers | text change, insert leave |
 
 ## Commands
 
@@ -202,10 +215,8 @@ Set on attach, buffer-local.
 | `:DapContinue` | start or continue debugging |
 | `:checkhealth` | diagnostics |
 | `:TSUpdate` | update parsers |
-| `:MarkdownPreviewToggle` | browser preview on port 8081 |
-| `:MdPeekOpen` | md-peek preview |
-| `:TypstPreview` | Typst preview (starts automatically when a Typst file opens) |
+| `:MarkdownPreviewToggle` | browser preview |
 | `:Mason` | language server manager |
 | `:LspInfo` | attached language servers |
-| `:LiveServerStart`, `:LiveServerStop` | live server on port 6767 |
+| `:LivePreview start`, `:LivePreview close` | live preview |
 | `:IronRepl` | ipython REPL |

@@ -4,13 +4,18 @@ end
 
 local mark_keys = { "<C-h>", "<C-n>", "<C-s>", "<C-t>" }
 
+local function toggle_menu()
+  harpoon().ui:toggle_quick_menu(harpoon():list())
+end
+
 local keys = {
   { "<leader>a", function() harpoon():list():add() end, desc = "Harpoon Add" },
-  { "<C-e>", function() harpoon().ui:toggle_quick_menu(harpoon():list()) end, desc = "Harpoon Menu" },
+  { "<C-e>", toggle_menu, desc = "Harpoon Menu" },
 }
 
 for index, key in ipairs(mark_keys) do
-  table.insert(keys, { key, function() harpoon():list():select(index) end, desc = "Harpoon " .. index })
+  local function select_mark() harpoon():list():select(index) end
+  table.insert(keys, { key, select_mark, desc = "Harpoon " .. index })
 end
 
 return {

@@ -1,16 +1,26 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Sorts the files at the top of ~/Pictures: screenshots, screen recordings, everything else.
 
-SCREENSHOTS_DIR="$HOME/Pictures/"
+set -uo pipefail
 
-mkdir -p "$SCREENSHOTS_DIR/Screenshots"
-mkdir -p "$SCREENSHOTS_DIR/Recordings"
-mkdir -p "$SCREENSHOTS_DIR/other"
+readonly PICTURES_DIR="$HOME/Pictures"
+readonly SCREENSHOT_PATTERN='Screenshot*.png'
+readonly RECORDING_PATTERN='Screen Recording*.mov'
 
-find "$SCREENSHOTS_DIR" -maxdepth 1 -name 'Screenshot*.png' -exec mv {} "$SCREENSHOTS_DIR/screenshots/" \;
+# Moves the files that match the find conditions. -n keeps a file with the same name safe.
+move_matching() {
+    local target_dir="$PICTURES_DIR/$1"
+    shift
+    mkdir -p "$target_dir" || return
+    find "$PICTURES_DIR" -maxdepth 1 -type f ! -name '.*' "$@" -exec mv -n {} "$target_dir/" \;
+}
 
-find "$SCREENSHOTS_DIR" -maxdepth 1 -name 'Screen Recording*.mov' -exec mv {} "$SCREENSHOTS_DIR/recordings/" \;
+main() {
+    [[ -d "$PICTURES_DIR" ]] || return 0
 
-find "$SCREENSHOTS_DIR" -maxdepth 1 -type f \
-    ! -name 'Screenshot*.png' \
-    ! -name 'Screen Recording*.mov' \
-    -exec mv {} "$SCREENSHOTS_DIR/other/" \;
+    move_matching Screenshots -name "$SCREENSHOT_PATTERN"
+    move_matching Recordings -name "$RECORDING_PATTERN"
+    move_matching other ! -name "$SCREENSHOT_PATTERN" ! -name "$RECORDING_PATTERN"
+}
+
+main

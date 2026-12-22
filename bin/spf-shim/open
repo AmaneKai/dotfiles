@@ -2,9 +2,15 @@
 # spf calls `open <file>` for enter/click. Text and source files go to nvim in a
 # new tmux window instead of macOS's default app; everything else is untouched.
 
-target=${!#}
+readonly TEXT_MIME='^text/|charset=(us-ascii|utf-8)'
 
-if [[ -n $TMUX && -f $target ]] && file --brief --mime "$target" | grep -q '^text/\|charset=us-ascii\|charset=utf-8'; then
+is_text() {
+    [[ -f "$1" ]] && file --brief --mime "$1" | grep -qE "$TEXT_MIME"
+}
+
+target=${*: -1}
+
+if [[ -n "${TMUX:-}" ]] && is_text "$target"; then
     exec tmux new-window -c "$(dirname "$target")" nvim "$target"
 fi
 

@@ -26,16 +26,11 @@ path=(
     "$HOME/.local/share/nvim/mason/bin"
     "$HOME/.npm-global/bin"
     "$BUN_INSTALL/bin"
-    "$HOME/.opencode/bin"
-    "$HOME/.config/emacs/bin"
     "/opt/homebrew/opt/openjdk/bin"
-    "/opt/homebrew/opt/ffmpeg-full/bin"
-    "/usr/local/mysql/bin"
     $path
 )
 
 [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
-[[ -f "$HOME/.ghcup/env" ]] && source "$HOME/.ghcup/env"
 command -v go &>/dev/null && path+=("$(go env GOPATH)/bin")
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
 [[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
@@ -44,7 +39,6 @@ bindkey -s '^f' 'tmux-sessionizer\n'
 
 alias vi="nvim"
 alias ctags="/opt/homebrew/bin/ctags"
-alias fastfetch="anifetch anifetch/src/anifetch/assets/badapple.mp4"
 
 _eza="eza --icons=auto"
 _eza_bare="$_eza --tree --no-permissions --no-user --no-time --no-filesize"
@@ -79,45 +73,44 @@ _git_purge() {
 }
 
 alias schd='open "$HOME/College/Schedule/Y2T3/image.png"'
-alias em="emacsclient -nw"
-alias emg="open -a Emacs"
-alias nb-export='f() { .venv/bin/python -m nbconvert --to notebook --execute "$1" --output "$1" && .venv/bin/jupyter nbconvert --to webpdf "$1" }; f'
+
+# Homebrew's emacs is terminal-only; use the GUI build like on Linux (-nw still works)
+unalias emacs 2>/dev/null
+emacs() { /Applications/Emacs.app/Contents/MacOS/Emacs "$@" }
+
+# Runs a notebook in place, then exports it as a PDF
+nb-export() {
+    local notebook="${1:?usage: nb-export <file.ipynb>}"
+    .venv/bin/python -m nbconvert --to notebook --execute "$notebook" --output "$notebook" \
+        && .venv/bin/jupyter nbconvert --to webpdf "$notebook"
+}
 
 jupy() { jupytext "${1:?usage: jupy <file.py>}" --to notebook }
 
 ginit() {
-    local project_name=$1
-    if [[ -z "$project_name" ]]; then
-        echo "Usage: ginit <project-name>"; return 1
-    fi
+    local project_name="${1:?usage: ginit <project-name>}"
     gradle init --type java-application --package "$project_name"
 }
 
 nbkernel() {
-    local name="${1:-$(basename $PWD)}"
-    uv pip install ipykernel
-    .venv/bin/python -m ipykernel install --user --name "$name" --display-name "$name"
+    local name="${1:-${PWD:t}}"
+    if [[ ! -x .venv/bin/python ]]; then
+        echo "nbkernel: no .venv here, run nbinit first" >&2
+        return 1
+    fi
+    uv pip install ipykernel || return
+    .venv/bin/python -m ipykernel install --user --name "$name" --display-name "$name" || return
     echo "✓ kernel '$name' ready — :NotebookSetKernel $name"
 }
 
 nbinit() {
-    local name="${1:-$(basename $PWD)}"
-    uv venv .venv
+    local name="${1:-${PWD:t}}"
+    uv venv .venv || return
     if [[ -f requirements.txt ]]; then
-        uv pip install -r requirements.txt ipykernel
-    else
-        uv pip install ipykernel
+        uv pip install -r requirements.txt || return
     fi
     nbkernel "$name"
 }
 
-if [[ "$OSTYPE" == darwin* ]]; then
-    organize-downloads &!
-    cleanup-dsstore &!
-    organize-screenshots &!
-fi
-
-# bun completions
-[ -s "/Users/callo/.bun/_bun" ] && source "/Users/callo/.bun/_bun"
-
-[ -f "/Users/callo/.ghcup/env" ] && . "/Users/callo/.ghcup/env" # ghcup-env
+# Sorts ~/Downloads and ~/Pictures and deletes .DS_Store files, at most once a day
+command -v tidy &>/dev/null && tidy &!

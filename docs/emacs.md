@@ -1,6 +1,6 @@
 # Emacs
 
-A beginner's guide to this setup. Config in `emacs/.emacs.d`, adapted from [rexim/dotfiles](https://github.com/rexim/dotfiles). This Emacs runs inside the terminal.
+A beginner's guide to this setup. Config in `emacs/.emacs.d`, adapted from [rexim/dotfiles](https://github.com/rexim/dotfiles). `emacs` opens the app, and `emacs -nw` runs it inside the terminal.
 
 ## Start here
 
@@ -13,7 +13,7 @@ A beginner's guide to this setup. Config in `emacs/.emacs.d`, adapted from [rexi
 | Written | Press |
 | --- | --- |
 | `C-x` | hold Control, press `x` |
-| `M-x` | hold Option, press `x` (or press `Esc`, then `x`) |
+| `M-x` | hold left Option (or Command, in the app), press `x` (or press `Esc`, then `x`) |
 | `C-x C-s` | Control+`x`, then Control+`s` |
 | `C-x b` | Control+`x`, release, then `b` |
 | `S-<left>` | hold Shift, press the left arrow |
@@ -71,6 +71,15 @@ Arrow keys work too. Inside tmux, press `C-a` twice, because `C-a` is the tmux p
 | `C-/` | undo |
 | `M-p`, `M-n` | move the line up, down |
 
+### Text size
+
+| Keys | Action |
+| --- | --- |
+| `C-x C-=`, `C-x C--` | bigger, smaller in this buffer |
+| `C-x C-0` | reset |
+
+To change it for good, edit the font line in `init.el`.
+
 ### Search and replace
 
 | Keys | Action |
@@ -120,6 +129,8 @@ Copy and paste share the macOS clipboard.
 ## macOS
 
 If `C-SPC` does nothing, turn off System Settings, Keyboard, Keyboard Shortcuts, Input Sources, "Select the previous input source".
+
+Use left Option for Meta. rifo takes only `M-RET` first: use Command for that. With Command, macOS, rifo or pobu takes `M-TAB`, `M-h`, `M-l`, `M-SPC`, `` M-` ``, `M-m`, `M-?`, `M-#`, `M-$` and `M-%`: use Option for those.
 
 ## What this config adds
 
@@ -181,11 +192,13 @@ mkdir -p ~/Documents/Agenda && touch ~/Documents/Agenda/Tasks.org
 
 | Path in `emacs/.emacs.d` | Content |
 | --- | --- |
+| `early-init.el` | startup speed: memory, first window, package loading |
 | `init.el` | theme, packages, most keys |
 | `rc/rc.el` | package install helpers |
 | `rc/misc-rc.el` | general settings and small commands |
 | `rc/org-mode-rc.el` | Org settings |
 | `rc/keys-rc.el` | Neovim-style keys, clipboard |
+| `rc/macos-rc.el` | Meta keys and `PATH` in the app |
 | `custom.el` | settings Emacs saves itself |
 | `local/` | language modes not installed from MELPA |
 

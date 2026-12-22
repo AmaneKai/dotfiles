@@ -1,3 +1,4 @@
+local REPL_WIDTH = 0.4
 local CELL_MARKER = "^# %%%%"
 
 local function is_cell_marker(line)
@@ -80,7 +81,7 @@ return {
           repl_definition = {
             python = { command = { "ipython" } },
           },
-          repl_open_cmd = require("iron.view").split.vertical.botright(0.4),
+          repl_open_cmd = require("iron.view").split.vertical.botright(REPL_WIDTH),
         },
         keymaps = {
           send_line    = "<leader>jj",
@@ -93,12 +94,15 @@ return {
         ignore_blank_lines = true,
       })
 
-      vim.keymap.set("n", "<leader>jc", send_cell_under_cursor, { desc = "Send # %% cell to ipython" })
-      vim.keymap.set("n", "<leader>ja", send_all_cells, { desc = "Send all # %% cells to ipython" })
-      vim.keymap.set("n", "<leader>jt", toggle_repl, { desc = "Toggle ipython REPL" })
-      vim.keymap.set("n", "<leader>jo", "<cmd>IronRepl<cr>", { desc = "Open ipython REPL" })
-      vim.keymap.set("n", "<leader>jh", "<cmd>IronHide<cr>", { desc = "Hide ipython REPL" })
-      vim.keymap.set("n", "<leader>jR", "<cmd>IronRestart<cr>", { desc = "Restart ipython REPL" })
+      local function map(lhs, action, desc)
+        vim.keymap.set("n", lhs, action, { desc = desc })
+      end
+      map("<leader>jc", send_cell_under_cursor,   "Send # %% cell to ipython")
+      map("<leader>ja", send_all_cells,           "Send all # %% cells to ipython")
+      map("<leader>jt", toggle_repl,              "Toggle ipython REPL")
+      map("<leader>jo", "<cmd>IronRepl<cr>",      "Open ipython REPL")
+      map("<leader>jh", "<cmd>IronHide<cr>",      "Hide ipython REPL")
+      map("<leader>jR", "<cmd>IronRestart<cr>",   "Restart ipython REPL")
     end,
   },
 

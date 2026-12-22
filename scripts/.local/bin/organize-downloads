@@ -1,29 +1,68 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Sorts the files at the top of ~/Downloads into folders named after their extension.
+# Usage: organize-downloads [min-age-minutes]   (default: a day, so new downloads stay put)
 
-DOWNLOADS_DIR="$HOME/Downloads"
+set -uo pipefail
 
-organize_files() {
-    find "$DOWNLOADS_DIR" -maxdepth 1 -type f | while read -r file; do
-        filename=$(basename "$file")
-        
-        if [[ "$filename" == .* ]]; then
-            continue
-        fi
-        
-        if [[ "$filename" == *.* ]]; then
-            extension="${filename##*.}"
-            extension=$(echo "$extension" | tr '[:upper:]' '[:lower:]')
-        else
-            extension="no_extension"
-        fi
-        
-        target_dir="$DOWNLOADS_DIR/$extension"
-        if [[ ! -d "$target_dir" ]]; then
-            mkdir -p "$target_dir"
-        fi
-        
-        mv "$file" "$target_dir/"
-    done
+readonly DOWNLOADS_DIR="$HOME/Downloads"
+readonly NO_EXTENSION_DIR="no_extension"
+readonly DEFAULT_MIN_AGE_MINUTES=1440
+
+folder_for() {
+    local filename=$1
+    [[ "$filename" == *.* ]] || { echo "$NO_EXTENSION_DIR"; return; }
+    echo "${filename##*.}" | tr '[:upper:]' '[:lower:]'
 }
 
-organize_files
+# Browsers rename these once the download ends, so moving one would break it.
+is_unfinished() {
+    case "$1" in
+        *.crdownload | *.part | *.download | *.tmp) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# The path itself, or "name (1).ext" and so on when it is taken.
+free_path() {
+    local dir=$1 filename=$2
+    local stem=$filename extension="" path="$dir/$filename" copy=1
+    [[ "$filename" == *.* ]] && stem=${filename%.*} extension=".${filename##*.}"
+
+    while [[ -e "$path" ]]; do
+        path="$dir/$stem ($copy)$extension"
+        copy=$((copy + 1))
+    done
+    echo "$path"
+}
+
+organize_file() {
+    local file=$1
+    local filename target_dir
+    filename=$(basename "$file")
+    is_unfinished "$filename" && return
+
+    target_dir="$DOWNLOADS_DIR/$(folder_for "$filename")"
+    mkdir -p "$target_dir" || return
+    mv -n "$file" "$(free_path "$target_dir" "$filename")"
+}
+
+main() {
+    local min_age=${1:-$DEFAULT_MIN_AGE_MINUTES}
+    if [[ ! "$min_age" =~ ^[0-9]+$ ]]; then
+        echo "usage: organize-downloads [min-age-minutes]" >&2
+        return 2
+    fi
+    [[ -d "$DOWNLOADS_DIR" ]] || return 0
+
+    # Change time, not modification time: some downloads keep the date from the server.
+    local age=()
+    [[ "$min_age" -gt 0 ]] && age=(-cmin "+$min_age")
+
+    local file
+    while IFS= read -r -d '' file; do
+        organize_file "$file"
+    done < <(find "$DOWNLOADS_DIR" -maxdepth 1 -type f ! -name '.*' \
+        ${age[@]+"${age[@]}"} -print0)
+}
+
+main "$@"

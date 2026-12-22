@@ -2,24 +2,28 @@
 ;; Adapted from https://github.com/rexim/dotfiles
 
 (setq custom-file (locate-user-emacs-file "custom.el"))
-(package-initialize)
 
 (add-to-list 'load-path (locate-user-emacs-file "local"))
 
 (load (locate-user-emacs-file "rc/rc.el"))
 (load (locate-user-emacs-file "rc/misc-rc.el"))
 (load (locate-user-emacs-file "rc/org-mode-rc.el"))
+(load (locate-user-emacs-file "rc/macos-rc.el"))
 
 ;; Load saved Customize settings early so they apply to everything below.
 (load custom-file t)
 
 ;;; Appearance
 ;; First installed font wins.  Only graphical frames can look fonts up.
+;; Keep the font and size the same as Ghostty's, so Emacs looks alike in both.
 (when (display-graphic-p)
-  (let ((family (seq-find (lambda (name) (find-font (font-spec :family name)))
-                          '("Iosevka" "JetBrainsMono Nerd Font" "Menlo"))))
+  (let ((size 18)
+        (family (seq-find (lambda (name) (find-font (font-spec :family name)))
+                          '("JetBrainsMono Nerd Font" "JetBrains Mono" "Iosevka" "Menlo"))))
     (when family
-      (add-to-list 'default-frame-alist `(font . ,(concat family "-16"))))))
+      (add-to-list 'default-frame-alist `(font . ,(format "%s-%d" family size)))
+      ;; Code and tables in Markdown use this face, which is Courier by default on macOS.
+      (set-face-attribute 'fixed-pitch nil :family family))))
 
 (setq inhibit-startup-screen t)
 
@@ -30,11 +34,8 @@
 (show-paren-mode 1)
 
 (rc/require-theme 'gruber-darker)
-;; (load-theme 'wombat t)
 ;; The theme's selection color is hard to see in a terminal.
 (set-face-attribute 'region nil :background "#2f5f9f")
-;; (rc/require-theme 'zenburn)
-;; (load-theme 'adwaita t)
 
 ;;; With nothing selected, M-w and C-w act on the whole line
 (rc/require 'whole-line-or-region)
@@ -69,12 +70,9 @@
   (interactive)
   (paredit-mode 1))
 
-(add-hook 'emacs-lisp-mode-hook  'rc/turn-on-paredit)
-(add-hook 'clojure-mode-hook     'rc/turn-on-paredit)
-(add-hook 'lisp-mode-hook        'rc/turn-on-paredit)
-(add-hook 'common-lisp-mode-hook 'rc/turn-on-paredit)
-(add-hook 'scheme-mode-hook      'rc/turn-on-paredit)
-(add-hook 'racket-mode-hook      'rc/turn-on-paredit)
+(dolist (hook '(emacs-lisp-mode-hook clojure-mode-hook lisp-mode-hook
+                common-lisp-mode-hook scheme-mode-hook racket-mode-hook))
+  (add-hook hook 'rc/turn-on-paredit))
 
 ;;; Emacs lisp
 (add-hook 'emacs-lisp-mode-hook
@@ -97,28 +95,25 @@
 (add-hook 'haskell-mode-hook 'interactive-haskell-mode)
 (add-hook 'haskell-mode-hook 'haskell-doc-mode)
 
-(require 'basm-mode)
+;;; Modes in local/, each loaded when a file of its kind is first opened
+(dolist (entry '(("\\.[bh]asm\\'" . basm-mode)
+                 ("\\.porth\\'" . porth-mode)
+                 ("\\.noq\\'" . noq-mode)
+                 ("\\.jai\\'" . jai-mode)
+                 ("\\.tl\\'" . teal-mode)
+                 ("\\.um\\'" . umka-mode)
+                 ("\\.c3i?\\'" . c3-mode)
+                 ("\\.asm\\'" . fasm-mode)
+                 ("\\.[hc]\\(pp\\)?\\'" . simpc-mode)
+                 ("\\.b\\'" . simpc-mode)))
+  (let ((mode (cdr entry)))
+    (autoload mode (symbol-name mode) nil t)
+    (add-to-list 'auto-mode-alist entry)))
+(add-to-list 'interpreter-mode-alist '("teal" . teal-mode))
 
-(require 'fasm-mode)
-(add-to-list 'auto-mode-alist '("\\.asm\\'" . fasm-mode))
-
-(require 'porth-mode)
-
-(require 'noq-mode)
-
-(require 'jai-mode)
-
-(require 'simpc-mode)
-(add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
-(add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode))
-
-(require 'teal-mode)
-
-(require 'tatr)
-
-(require 'umka-mode)
-
-(require 'c3-mode)
+(dolist (command '(tatr-create-from-title tatr-create-from-todo-at-point tatr-find-by-huid
+                   tatr-grep-referers tatr-copy-huid-to-clipboard))
+  (autoload command "tatr" nil t))
 
 ;;; Whitespace mode
 (defun rc/set-up-whitespace-handling ()
@@ -126,34 +121,18 @@
   (whitespace-mode 1)
   (add-hook 'before-save-hook 'delete-trailing-whitespace nil t))
 
-(add-hook 'tuareg-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'c++-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'c-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'simpc-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'emacs-lisp-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'java-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'lua-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'rust-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'scala-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'markdown-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'haskell-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'python-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'erlang-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'asm-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'fasm-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'go-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'nim-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'yaml-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'porth-mode-hook 'rc/set-up-whitespace-handling)
+(dolist (hook '(tuareg-mode-hook c++-mode-hook c-mode-hook simpc-mode-hook
+                emacs-lisp-mode-hook java-mode-hook lua-mode-hook rust-mode-hook
+                scala-mode-hook markdown-mode-hook haskell-mode-hook python-mode-hook
+                erlang-mode-hook asm-mode-hook fasm-mode-hook go-mode-hook
+                nim-mode-hook yaml-mode-hook porth-mode-hook))
+  (add-hook hook 'rc/set-up-whitespace-handling))
 
 ;;; display-line-numbers-mode
 (setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 1)
 
 ;;; magit
-;; magit requres this lib, but it is not installed automatically on
-;; Windows.
-(rc/require 'cl-lib)
 (rc/require 'magit)
 
 (setq magit-auto-revert-mode nil)
@@ -172,9 +151,9 @@
 (global-set-key (kbd "C-:")         'mc/skip-to-previous-like-this)
 
 ;;; dired
-(require 'dired-x)
-(setq dired-omit-files
-      (concat dired-omit-files "\\|^\\..+$"))
+(with-eval-after-load 'dired
+  (require 'dired-x)
+  (setq dired-omit-files (concat dired-omit-files "\\|^\\..+$")))
 (setq-default dired-dwim-target t)
 (setq dired-listing-switches "-alh")
 (setq dired-mouse-drag-files t)
@@ -194,7 +173,7 @@
 
 (require 'yasnippet)
 
-(setq yas/triggers-in-field nil)
+(setq yas-triggers-in-field nil)
 (setq yas-snippet-dirs (list (locate-user-emacs-file "snippets")))
 
 (yas-global-mode 1)
@@ -304,10 +283,8 @@
  'qml-mode
  'ag
  'elpy
- 'typescript-mode
  'rfc-mode
- 'sml-mode
- )
+ 'sml-mode)
 
 (defun astyle-buffer (&optional justify)
   (interactive)
@@ -318,7 +295,8 @@
      "astyle --style=kr"
      nil
      t)
-    (goto-line saved-line-number)))
+    (goto-char (point-min))
+    (forward-line (1- saved-line-number))))
 
 ;; Without this guard, M-q would replace the buffer with a shell error.
 (when (executable-find "astyle")
@@ -326,13 +304,12 @@
             (lambda ()
               (setq-local fill-paragraph-function 'astyle-buffer))))
 
-(require 'compile)
-
 ;; Loaded last so these keys win.
 (load (locate-user-emacs-file "rc/keys-rc.el"))
 
 ;; pascalik.pas(24,44) Error: Can't evaluate constant expression
 
-(add-to-list 'compilation-error-regexp-alist
-             '("\\([a-zA-Z0-9\\.]+\\)(\\([0-9]+\\)\\(,\\([0-9]+\\)\\)?) \\(Warning:\\)?"
-               1 2 (4) (5)))
+(with-eval-after-load 'compile
+  (add-to-list 'compilation-error-regexp-alist
+               '("\\([a-zA-Z0-9\\.]+\\)(\\([0-9]+\\)\\(,\\([0-9]+\\)\\)?) \\(Warning:\\)?"
+                 1 2 (4) (5))))

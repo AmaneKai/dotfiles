@@ -21,12 +21,13 @@ Paste the whole block. It installs every package used by zsh, tmux, ghostty, scr
 ```bash
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-brew install git stow zoxide eza yt-dlp gradle openjdk go bun rustup uv emacs universal-ctags node jupytext tmux fzf neovim tree-sitter-cli ripgrep fd luarocks ruff prettier eslint_d ipython delve ffmpeg bc
-brew install --cask ghostty font-jetbrains-mono-nerd-font libreoffice brave-browser
+brew install git stow zoxide eza yt-dlp gradle openjdk go bun rustup uv universal-ctags node jupytext tmux fzf neovim tree-sitter-cli ripgrep fd luarocks ruff prettier eslint_d ipython delve ffmpeg imagemagick
+brew install amanekai/tap/rifo amanekai/tap/pobu
+brew install --cask emacs-app ghostty font-jetbrains-mono-nerd-font libreoffice
 
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 "$(brew --prefix rustup)/bin/rustup" default stable
-mkdir -p ~/.npm-global ~/.config ~/.emacs.d ~/.local/bin ~/.local/share/nvim
+mkdir -p ~/.npm-global ~/.config/{rifo,pobu} ~/.emacs.d ~/.local/bin ~/.local/share/nvim
 npm config set prefix ~/.npm-global
 
 python3 -m venv ~/.local/share/nvim/debugpy
@@ -41,11 +42,14 @@ cd ~/Dotfiles
 for file in ~/.zshrc ~/.tmux.conf ~/.gitconfig; do
     [ -e "$file" ] && [ ! -L "$file" ] && mv "$file" "$file.pre-stow"
 done
-stow emacs ghostty git nvim scripts tmux zsh
+stow emacs ghostty git nvim pobu rifo scripts tmux zsh
+go install github.com/AmaneKai/fconv@latest
 
 nvim --headless "+Lazy! restore" +qa
 exec zsh
 ```
+
+Then turn off two macOS shortcuts in System Settings › Keyboard › Keyboard Shortcuts: Spotlight's `⌘Space`, which pobu uses, and "Select the previous input source", which blocks `C-SPC` in Emacs. Allow **Rifo** under Privacy & Security › Accessibility when macOS asks.
 
 Start `nvim` once afterwards. nvim-treesitter finishes building its parsers on that first interactive start.
 
@@ -55,8 +59,7 @@ Start `nvim` once afterwards. nvim-treesitter finishes building its parsers on t
 | --- | --- |
 | gdb | C, C++ and Rust debugging does not work. gdb does not run on Apple silicon |
 | netcoredbg | The block installs the Apple silicon build. Intel Macs have no upstream build |
-| hopes | `prefix t` in tmux opens an empty popup until `~/.cargo/bin/hopes` exists. Source unknown |
-| anifetch | The `fastfetch` alias needs it. Source unknown |
+| hopes | `prefix t` in tmux needs it. It is a Go program, `github.com/AmaneKai/hopes`, expected at `~/go/bin/hopes` |
 
 ## 4. Verify
 
@@ -64,7 +67,8 @@ Start `nvim` once afterwards. nvim-treesitter finishes building its parsers on t
 | --- | --- |
 | `readlink ~/.zshrc` | `Dotfiles/zsh/.zshrc` |
 | `readlink ~/.tmux.conf` | `Dotfiles/tmux/.tmux.conf` |
-| `readlink ~/.local/bin/fconv` | `../../Dotfiles/scripts/.local/bin/fconv` |
+| `which fconv` | `~/go/bin/fconv` |
+| `readlink ~/.local/bin/tidy` | `../../Dotfiles/scripts/.local/bin/tidy` |
 | `which tmux-sessionizer` | `~/Dotfiles/bin/tmux-sessionizer` |
 | `echo $SHELL` | `/bin/zsh` |
 | `nvim --version \| head -1` | `NVIM v0.12.x` or newer |

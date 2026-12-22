@@ -1,4 +1,4 @@
-local servers = {
+local SERVERS = {
   "clangd",
   "gopls",
   "pyright",
@@ -8,11 +8,82 @@ local servers = {
   "ltex_plus",
 }
 
+local DIAGNOSTIC_METHODS = {
+  "textDocument/publishDiagnostics",
+  "textDocument/diagnostic",
+  "workspace/diagnostic",
+}
+
+local function diagnostic_handlers(handler_for)
+  local handlers = {}
+  for _, method in ipairs(DIAGNOSTIC_METHODS) do
+    handlers[method] = handler_for(method)
+  end
+  return handlers
+end
+
+local function ignore() end
+
+local function dictionary_words()
+  local path = vim.fn.stdpath("config") .. "/spell/ltex-dictionary.txt"
+  if vim.fn.filereadable(path) == 0 then return {} end
+  return vim.fn.readfile(path)
+end
+
+local function configure_servers()
+  -- code servers never report errors/warnings: drop diagnostics (push and pull) at the source
+  vim.lsp.config("*", {
+    handlers = diagnostic_handlers(function() return ignore end),
+  })
+
+  vim.lsp.config("lua_ls", {
+    settings = { Lua = { diagnostics = { globals = { "vim" } } } },
+  })
+
+  vim.lsp.config("ltex_plus", {
+    filetypes = { "markdown", "typst" },
+    -- spell/grammar is the one exception: keep its diagnostics
+    handlers = diagnostic_handlers(function(method) return vim.lsp.handlers[method] end),
+    settings = {
+      ltex = {
+        language = "en-US",
+        dictionary = { ["en-US"] = dictionary_words() },
+        additionalRules = { enablePickyRules = true },
+      },
+    },
+  })
+end
+
+local function set_buffer_keys(event)
+  local function map(lhs, action, desc)
+    vim.keymap.set("n", lhs, action, { buffer = event.buf, desc = "LSP: " .. desc })
+  end
+  map("<leader>gD", vim.lsp.buf.declaration,    "Go to declaration")
+  map("<leader>gi", vim.lsp.buf.implementation, "Go to implementation")
+  map("<leader>gR", vim.lsp.buf.references,     "References")
+  map("<leader>rn", vim.lsp.buf.rename,         "Rename")
+  map("<leader>ca", vim.lsp.buf.code_action,    "Code action")
+  map("<leader>gl", vim.diagnostic.open_float,  "Line diagnostics")
+end
+
+local function setup(_, opts)
+  require("mason-lspconfig").setup(opts)
+  configure_servers()
+  vim.lsp.enable(SERVERS)
+
+  local go_to_definition = require("callo.definition").go
+  for _, lhs in ipairs({ "gd", "<leader>gd" }) do
+    vim.keymap.set("n", lhs, go_to_definition, { desc = "Go to definition" })
+  end
+
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("CalloLsp", { clear = true }),
+    callback = set_buffer_keys,
+  })
+end
+
 return {
-  {
-    "mason-org/mason.nvim",
-    opts = {},
-  },
+  { "mason-org/mason.nvim", opts = {} },
   {
     "mason-org/mason-lspconfig.nvim",
     dependencies = {
@@ -20,109 +91,9 @@ return {
       "neovim/nvim-lspconfig",
     },
     opts = {
-      ensure_installed = servers,
+      ensure_installed = SERVERS,
       automatic_enable = false,
     },
-    config = function(_, opts)
-      require("mason-lspconfig").setup(opts)
-
-      -- code servers never report errors/warnings: drop diagnostics (push and pull) at the source
-      local function ignore() end
-      vim.lsp.config("*", {
-        handlers = {
-          ["textDocument/publishDiagnostics"] = ignore,
-          ["textDocument/diagnostic"]         = ignore,
-          ["workspace/diagnostic"]            = ignore,
-        },
-      })
-
-      vim.lsp.config("lua_ls", {
-        settings = { Lua = { diagnostics = { globals = { "vim" } } } },
-      })
-      local dict_path = vim.fn.stdpath("config") .. "/spell/ltex-dictionary.txt"
-      vim.lsp.config("ltex_plus", {
-        filetypes = { "markdown", "typst" },
-        -- spell/grammar is the one exception: keep its diagnostics
-        handlers = {
-          ["textDocument/publishDiagnostics"] = vim.lsp.handlers["textDocument/publishDiagnostics"],
-          ["textDocument/diagnostic"]         = vim.lsp.handlers["textDocument/diagnostic"],
-          ["workspace/diagnostic"]            = vim.lsp.handlers["workspace/diagnostic"],
-        },
-        settings = {
-          ltex = {
-            language = "en-US",
-            dictionary = {
-              ["en-US"] = vim.fn.filereadable(dict_path) == 1 and vim.fn.readfile(dict_path) or {},
-            },
-            additionalRules = { enablePickyRules = true },
-          },
-        },
-      })
-      vim.lsp.enable(servers)
-
-      local function text_fallback()
-        local before = vim.api.nvim_win_get_cursor(0)
-        vim.cmd("normal! gd")
-        if vim.deep_equal(before, vim.api.nvim_win_get_cursor(0)) then
-          vim.cmd("normal! gD")
-        end
-        if vim.deep_equal(before, vim.api.nvim_win_get_cursor(0)) then
-          vim.notify("No definition found", vim.log.levels.INFO)
-        end
-      end
-
-      -- try each method in order across all attached servers; jump straight to the first hit
-      local function lsp_jump(methods, buf, win)
-        local method = table.remove(methods, 1)
-        if not method then return text_fallback() end
-        if #vim.lsp.get_clients({ bufnr = buf, method = method }) == 0 then
-          return lsp_jump(methods, buf, win)
-        end
-        vim.lsp.buf_request_all(buf, method, function(client)
-          return vim.lsp.util.make_position_params(win, client.offset_encoding)
-        end, function(results)
-          if vim.api.nvim_get_current_win() ~= win then return end -- user moved on
-          for client_id, res in pairs(results) do
-            local r = res.result
-            if r and not vim.tbl_isempty(r) then
-              local client = vim.lsp.get_client_by_id(client_id)
-              vim.cmd("normal! m'") -- so <C-o> jumps back
-              vim.lsp.util.show_document(vim.islist(r) and r[1] or r, client.offset_encoding, { focus = true })
-              return
-            end
-          end
-          lsp_jump(methods, buf, win)
-        end)
-      end
-
-      local function goto_def()
-        local buf, win = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
-        -- server still starting up? wait for it instead of silently doing a text search
-        vim.wait(3000, function()
-          for _, c in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
-            if not c.initialized then return false end
-          end
-          return true
-        end, 50)
-        lsp_jump({ "textDocument/definition", "textDocument/declaration",
-                   "textDocument/typeDefinition", "textDocument/implementation" }, buf, win)
-      end
-      vim.keymap.set("n", "<leader>gd", goto_def, { desc = "Go to definition" })
-      vim.keymap.set("n", "gd",         goto_def, { desc = "Go to definition" })
-
-      vim.api.nvim_create_autocmd("LspAttach", {
-        callback = function(ev)
-          local function map(lhs, fn, desc)
-            vim.keymap.set("n", lhs, fn, { buffer = ev.buf, desc = "LSP: " .. desc })
-          end
-          map("<leader>gD", vim.lsp.buf.declaration,    "Go to declaration")
-          map("<leader>gi", vim.lsp.buf.implementation, "Go to implementation")
-          map("<leader>gR", vim.lsp.buf.references,     "References")
-          map("<leader>rn", vim.lsp.buf.rename,         "Rename")
-          map("<leader>ca", vim.lsp.buf.code_action,    "Code action")
-          map("<leader>gl", vim.diagnostic.open_float,  "Line diagnostics")
-        end,
-      })
-    end,
+    config = setup,
   },
 }
