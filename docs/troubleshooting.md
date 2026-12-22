@@ -59,7 +59,7 @@ Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `ls` prints an eza error about `--icons` | Old alias `eza --icons` breaks on newer eza | Repo already uses `--icons=auto`. Restow zsh and fish if an old copy is linked |
-| Files in `~/Downloads` move on every new shell | `.zshrc:97` runs `organize-downloads` | Expected behavior of the config |
+| Files in `~/Downloads` move on every new shell | `.zshrc` runs `organize-downloads` in every new shell | Expected behavior of the config |
 
 ## tmux
 
@@ -81,8 +81,7 @@ Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
 | `<leader>cc` says no configuration for the filetype | No adapter defined for that language | Supported: C, C++, Rust, Python, Go, JS, TS, C#. See `docs/neovim.md` |
 | Debug session starts and exits at once | Adapter not installed or not at the expected path | Check `gdb --version`, `dlv version`, `netcoredbg --version`, `ls ~/.local/share/nvim/js-debug/src/dapDebugServer.js`, `~/.local/share/nvim/debugpy/bin/python -c "import debugpy"` |
 | C, C++ or Rust breakpoints never hit | Binary built without debug info | Build with `-g` (C, C++) or a debug profile (`cargo build`) |
-| live-server build fails | `npm install -g` needs a writable prefix | `npm config set prefix ~/.npm-global` |
-| `<leader>md` or `<leader>ty` opens a blank or dead preview | Build step never ran. lazy.nvim only runs a plugin's `build` on a fresh install, not after `:Lazy clean` removes and re-adds it | `:Lazy build markdown-preview.nvim` or `:Lazy build typst-preview.nvim` |
+| `<leader>md` opens a blank or dead preview | Build step never ran. lazy.nvim only runs a plugin's `build` on a fresh install, not after `:Lazy clean` removes and re-adds it | `:Lazy build markdown-preview.nvim` |
 
 ## Stow
 

@@ -1,9 +1,12 @@
 # Dotfiles
 
-Configs for an i3 (X11) laptop session and KDE Plasma (Wayland), plus shell and editor setup, for
-Arch, Fedora, and the Debian family (Debian, Ubuntu, Mint), managed with GNU stow. The other
-desktops that used to live here (Hyprland and its Quickshell rice, Sway, the G14 power tool) are
-kept on the `g14-i3` branch.
+Configs for an i3 (X11) laptop session and KDE Plasma (Wayland), plus shell and editor setup, for Arch, Fedora, and the Debian family (Debian, Ubuntu, Mint), managed with GNU stow.
+
+| Branch | Holds |
+| --- | --- |
+| `linux` | this setup |
+| `master` | the macOS setup |
+| `g14-i3` | desktops removed from `linux`: Hyprland and its Quickshell rice, Sway, the G14 power tool |
 
 ## Stow packages
 
@@ -20,12 +23,11 @@ kept on the `g14-i3` branch.
 | i3lock | lock screen script | `~/bin/lock.sh` |
 | kde | Plasma Rose Pine colours, panel theme, KWin effects, wallpapers | `~/.local/share/` |
 | nvim | Neovim | `~/.config/nvim/` |
-| scripts | display-auto, fconv, git-purge, organize-downloads, rars, ss-path | `~/.local/bin/` |
+| scripts | display-auto, fconv, git-purge, organize-downloads, rars, ss-path. The `jdtls` link is skipped by stow | `~/.local/bin/` |
 | tmux | tmux | `~/.tmux.conf` |
 | zsh | zsh with oh-my-zsh (login shell) | `~/.zshrc` |
 
-Not stowed: `bin/` (added to PATH by zsh and fish), `system/` (copied to `/etc` by
-`system/install.sh`), `assets/` (wallpaper for the `kde` bootstrap step).
+Not stowed: `bin/` (tmux-sessionizer, added to PATH by zsh and fish), `system/` (copied to `/etc` by `system/install.sh`), `assets/` (wallpaper for the `kde` bootstrap step).
 
 ## Quick start
 
@@ -42,7 +44,7 @@ The manual steps for other distros follow.
 1. Install packages for your distro: [Arch](docs/install-arch.md), [Fedora](docs/install-fedora.md), [Debian family](docs/install-debian.md).
 2. Clone and check out `linux`. `~/Dotfiles` is the default location; zsh, fish and tmux resolve the real path from the symlinks.
 3. Run `mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d`.
-4. From `~/Dotfiles`, run `stow <packages>`.
+4. From `~/Dotfiles`, run `stow --ignore=jdtls autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh`, leaving out any package you do not use.
 5. Run `~/Dotfiles/system/install.sh`.
 6. Reboot and pick the i3 or Plasma session on the login screen.
 7. Run the verify table at the end of the install guide.

@@ -100,7 +100,9 @@ Arrow keys work too. Inside tmux, press `C-a` twice, because `C-a` is the tmux p
 
 ## Font size
 
-In a window (`emg`): `C-=` or `C-+` bigger, `C--` smaller, `C-0` reset. In the terminal (`em`), use the terminal's own zoom keys.
+In a window (`emg`): `C-=` or `C-+` bigger, `C--` smaller, `C-0` back to the size in `init.el`. In the terminal (`em`), use the terminal's own zoom keys.
+
+To change the size for good, edit `rc/font-size` in `init.el`.
 
 ## What this config adds
 
@@ -162,7 +164,7 @@ mkdir -p ~/Documents/Agenda && touch ~/Documents/Agenda/Tasks.org
 
 | Path in `emacs/.emacs.d` | Content |
 | --- | --- |
-| `early-init.el` | dark colours for the first frame |
+| `early-init.el` | startup speed and dark colours for the first frame |
 | `init.el` | theme, packages, most keys |
 | `rc/rc.el` | package install helpers |
 | `rc/misc-rc.el` | general settings and small commands |

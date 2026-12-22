@@ -123,8 +123,8 @@ Do not install `tlp` with power-profiles-daemon. On Fedora, `tuned-ppd` conflict
 | deno | PATH, optional `~/.deno/env` | `zsh/.zshrc`, `config.fish` | deno | manual | manual |
 | ghcup | PATH | `zsh/.zshrc` | ghcup-hs-bin (AUR) or manual | manual | manual |
 | JDK | JAVA_HOME, gradle | `zsh/.zshrc`, `config.fish` | jdk-openjdk (currently 27) | java-latest-openjdk-devel (currently 27) | openjdk-25-jdk (26 and 27 not packaged) |
-| opencode | PATH | `zsh/.zshrc` | opencode | manual | manual |
-| Node.js, npm | markdown-preview, md-peek, live-server, js-debug, jqinit | `lua/plugins/markdown.lua`, `md-peek.lua`, `liveserver.lua`, `dap.lua` | nodejs npm | nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin | nodejs npm |
+| opencode | terminal coding agent | n/a | opencode | manual | manual |
+| Node.js, npm | markdown-preview, js-debug, jqinit | `lua/plugins/markdown.lua`, `dap.lua` | nodejs npm | nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin | nodejs npm |
 | rustup, cargo | `~/.cargo/bin` in PATH, tree-sitter-cli build (Debian family) | `zsh/.zshrc`, `config.fish` | rustup | rustup | rustup |
 | xdg-user-dir | organize-downloads (optional) | `scripts/.local/bin/organize-downloads` | xdg-user-dirs | xdg-user-dirs | xdg-user-dirs |
 
@@ -158,8 +158,6 @@ Do not install `tlp` with power-profiles-daemon. On Fedora, `tuned-ppd` conflict
 | ruff | conform python | `lua/plugins/conform.lua` | ruff | ruff | manual (pipx) |
 | prettier | conform json/css/html/md/svelte | `lua/plugins/conform.lua` | prettier | manual (npm) | manual (npm) |
 | eslint_d | conform js/ts | `lua/plugins/conform.lua` | eslint_d | manual (npm) | manual (npm) |
-| live-server | live-server.nvim build | `lua/plugins/liveserver.lua` | npm (build step runs it) | npm | npm |
-| Brave browser | live-server browser | `lua/plugins/liveserver.lua` | UNVERIFIED | UNVERIFIED | UNVERIFIED |
 | ipython | iron.nvim REPL | `lua/plugins/python.lua` | ipython | python3-ipython | ipython3 |
 | jupytext | jupytext.vim | `lua/plugins/python.lua` | python-jupytext (AUR) | python3-jupytext | python3-jupytext / manual (pipx) |
 | bun | ipynb-peek build | `lua/plugins/ipynb-peek.lua` | bun | manual | manual |
@@ -170,7 +168,7 @@ Do not install `tlp` with power-profiles-daemon. On Fedora, `tuned-ppd` conflict
 | netcoredbg | C# debugging | `lua/plugins/dap.lua` | manual | manual | manual |
 | jdtls | Java language server | `after/ftplugin/java.lua` | UNVERIFIED (AUR `jdtls`?) | UNVERIFIED | UNVERIFIED |
 
-Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.lua`). Lombok is optional: place `lombok.jar` at `~/.local/share/lombok/lombok.jar`. typst-preview.nvim downloads its own binaries (`lua/plugins/typst.lua`). debugpy, js-debug and netcoredbg use one install recipe on every distro (see Manual installs) so the paths in `dap.lua` match. No plugin in this repo needs luarocks right now; lazy.nvim's `rocks` support (`lua/callo/lazy.lua`) is enabled by default, so a future plugin that ships a rockspec picks it up automatically. `:checkhealth lazy` reports "no plugins require luarocks" until one does.
+Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.lua`). Lombok is optional: place `lombok.jar` at `~/.local/share/lombok/lombok.jar`. debugpy, js-debug and netcoredbg use one install recipe on every distro (see Manual installs) so the paths in `dap.lua` match. No plugin in this repo needs luarocks right now; lazy.nvim's `rocks` support (`lua/callo/lazy.lua`) is enabled by default, so a future plugin that ships a rockspec picks it up automatically. `:checkhealth lazy` reports "no plugins require luarocks" until one does.
 
 ## scripts package
 

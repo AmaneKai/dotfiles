@@ -154,7 +154,7 @@ Create the parent directories first so stow links files, not whole directories. 
 mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh
+stow --ignore=jdtls autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh
 ```
 
 ## 9. System files

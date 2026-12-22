@@ -133,7 +133,7 @@ curl -fsSL https://bun.sh/install | bash
 curl -fsSL https://opencode.ai/install | bash
 curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh
 rustup-init -y
-~/.cargo/bin/mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global
+mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global
 npm install -g prettier eslint_d
 ```
 
@@ -194,7 +194,7 @@ Create the parent directories first so stow links files, not whole directories. 
 mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh
+stow --ignore=jdtls autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh
 ```
 
 ## 9. System files
