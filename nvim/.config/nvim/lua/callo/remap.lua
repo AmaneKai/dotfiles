@@ -17,7 +17,6 @@ vim.keymap.set({ "n", "v" }, "<leader>y",  [["+y]])
 vim.keymap.set("n", "<leader>Y",           [["+Y]])
 vim.keymap.set({ "n", "v" }, "<leader>d",  [["_d]])
 
-
 vim.keymap.set("i", "<C-c>", "<Esc>")
 vim.keymap.set("n", "Q",     "<nop>")
 vim.keymap.set("n", "U",     "<C-r>", { desc = "Redo" })
@@ -41,12 +40,16 @@ end, { desc = "Toggle Undotree" })
 
 vim.keymap.set("n", "<leader><leader>", function() vim.cmd("so") end)
 
-vim.keymap.set("n", "<leader>pr", function() require("oil").open(vim.fn.getcwd()) end, { desc = "Project root explorer" })
+vim.keymap.set("n", "<leader>pr", function()
+  require("oil").open(vim.fn.getcwd())
+end, { desc = "Project root explorer" })
 vim.keymap.set("n", "<leader>nf", utils.new_relative_file, { desc = "New file in current dir" })
 vim.keymap.set("n", "<leader>nF", utils.new_root_file,     { desc = "New file from project root" })
 
 for key, task in pairs({ r = "run", b = "build", t = "test" }) do
-  vim.keymap.set("n", "<leader>g" .. key, function() utils.gradle_cmd(task) end, { desc = "Gradle " .. task })
+  vim.keymap.set("n", "<leader>g" .. key, function()
+    utils.gradle_cmd(task)
+  end, { desc = "Gradle " .. task })
 end
 
 vim.keymap.set("n", "<leader>tt", "<cmd>below terminal<CR>i", { desc = "Terminal at project root" })

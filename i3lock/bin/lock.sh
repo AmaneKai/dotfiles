@@ -2,6 +2,8 @@
 # Lock screen: flat Rose Pine base, clock, date, and a thin line that jumps as
 # you type. No ring. Needs i3lock-color; anything else gets a plain lock.
 
+set -u
+
 readonly FONT="JetBrainsMono Nerd Font"
 
 readonly BASE=191724

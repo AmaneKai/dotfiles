@@ -6,14 +6,10 @@ Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Circular scroll does nothing | Wayland or libinput session, or X not restarted | Use X11 with the synaptics driver. Log out and `startx` again. Check `synclient -l \| grep CircularScrolling` |
+| Circular scroll does nothing | Wayland or libinput session, or X not restarted | Use X11 with the synaptics driver. Log out and back in. Check `synclient -l \| grep CircularScrolling` |
 | MinSpeed, MaxSpeed, AccelFactor, CircScrollDelta have no effect | Decimal options are ignored in xorg.conf | Set them with `synclient` from the i3 config. See `docs/hardware-cf-sv7.md` |
-| F4, F5, F6 do nothing in i3 | The key arrives only as an ACPI event, not an X keysym | Check with `xev -event keyboard`. If no keysym, use the acpid fallback in `docs/hardware-cf-sv7.md` |
-| acpid rule runs but audio does not change | acpid runs as root and cannot reach your PipeWire | Run the action as your user with `XDG_RUNTIME_DIR=/run/user/<UID>` |
-| acpid rule with a percent value breaks | acpid expands `%` | Write `%%` in the rule file |
-| Mute key toggles several times per press | Key fires several ACPI events | Debounce with a `flock` script |
-| acpid ignores new rules after restart | Old acpid process still running | `sudo systemctl stop acpid && sudo pkill -9 acpid; sudo systemctl start acpid` |
-| Japanese input never appears | fcitx5 not running, or session not started through `~/.xinitrc` | Stow `xinit` and use `startx`. fcitx5 starts from its XDG autostart file via `dex`; otherwise run `fcitx5 -d` |
+| F4, F5, F6 do nothing in i3 | The key arrives only as an ACPI event, not an X keysym | Check with `xev -event keyboard`. If no keysym, the key needs an acpid rule; the repo ships none |
+| Japanese input never appears | fcitx5 not running, or the input method variables are not set for i3 | Set them as in `docs/hardware-cf-sv7.md`. fcitx5 starts from its XDG autostart file via `dex`; otherwise run `fcitx5 -d` |
 | Wrong keyboard layout in X | X11 keymap not set | `sudo localectl set-x11-keymap jp jp106` |
 
 ## Lock screen
@@ -35,10 +31,7 @@ Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Brave and video extremely laggy | Suspected: picom with the `glx` backend and vsync on the Intel UHD 620 (unconfirmed). Also possible: one heavy tab | `pkill picom`. In Brave press `Shift+Esc` to find the tab using the CPU. i3 does not start picom by default |
-| Screen tearing, no shadows | No compositor runs by default | Optional: install picom and run `picom -b`. It may have made Brave laggy on the CF-SV7 (unconfirmed); the `xrender` backend is untested |
-| Cursor still the default arrow | Cursor theme not installed, or X not restarted | Install the Rose Pine cursor, then log out and run `startx` again |
-| GTK apps not themed | `rose-pine-gtk` not installed | Install the theme; check `~/.config/gtk-3.0/settings.ini` is a link into the repo |
+| Brave and video extremely laggy | Suspected: picom with the `glx` backend and vsync on the Intel UHD 620 (unconfirmed). Also possible: one heavy tab | If picom runs, `pkill picom`. In Brave press `Shift+Esc` to find the tab using the CPU |
 
 ## Bluetooth
 

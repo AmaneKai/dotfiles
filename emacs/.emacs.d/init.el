@@ -14,9 +14,11 @@
 (load custom-file t)
 
 ;;; Appearance
-;; Same font and size as wezterm.  Set through default-frame-alist so it also
-;; reaches graphical frames opened by the daemon; terminal frames ignore it.
-(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font-16"))
+;; Set through default-frame-alist so it also reaches graphical frames opened by the
+;; daemon; terminal frames ignore it.
+(defconst rc/font "JetBrainsMono Nerd Font")
+(defconst rc/font-size 16 "Points.  rc/zoom-reset in misc-rc.el returns to this.")
+(add-to-list 'default-frame-alist `(font . ,(format "%s-%d" rc/font rc/font-size)))
 
 (setq inhibit-startup-screen t)
 
@@ -27,9 +29,6 @@
 (show-paren-mode 1)
 
 (rc/require-theme 'gruber-darker)
-;; (load-theme 'wombat t)
-;; (rc/require-theme 'zenburn)
-;; (load-theme 'adwaita t)
 
 ;;; ido
 (rc/require 'smex 'ido-completing-read+)
@@ -60,12 +59,9 @@
   (interactive)
   (paredit-mode 1))
 
-(add-hook 'emacs-lisp-mode-hook  'rc/turn-on-paredit)
-(add-hook 'clojure-mode-hook     'rc/turn-on-paredit)
-(add-hook 'lisp-mode-hook        'rc/turn-on-paredit)
-(add-hook 'common-lisp-mode-hook 'rc/turn-on-paredit)
-(add-hook 'scheme-mode-hook      'rc/turn-on-paredit)
-(add-hook 'racket-mode-hook      'rc/turn-on-paredit)
+(dolist (hook '(emacs-lisp-mode-hook clojure-mode-hook lisp-mode-hook
+                common-lisp-mode-hook scheme-mode-hook racket-mode-hook))
+  (add-hook hook 'rc/turn-on-paredit))
 
 ;;; Emacs lisp
 (add-hook 'emacs-lisp-mode-hook
@@ -88,27 +84,20 @@
 (add-hook 'haskell-mode-hook 'interactive-haskell-mode)
 (add-hook 'haskell-mode-hook 'haskell-doc-mode)
 
-;;; Local modes, loaded on first use
-(autoload 'basm-mode "basm-mode" nil t)
-(autoload 'fasm-mode "fasm-mode" nil t)
-(autoload 'porth-mode "porth-mode" nil t)
-(autoload 'noq-mode "noq-mode" nil t)
-(autoload 'jai-mode "jai-mode" nil t)
-(autoload 'simpc-mode "simpc-mode" nil t)
-(autoload 'teal-mode "teal-mode" nil t)
-(autoload 'umka-mode "umka-mode" nil t)
-(autoload 'c3-mode "c3-mode" nil t)
-
-(add-to-list 'auto-mode-alist '("\\.\\(b\\|h\\)asm\\'" . basm-mode))
-(add-to-list 'auto-mode-alist '("\\.asm\\'" . fasm-mode))
-(add-to-list 'auto-mode-alist '("\\.porth\\'" . porth-mode))
-(add-to-list 'auto-mode-alist '("\\.noq\\'" . noq-mode))
-(add-to-list 'auto-mode-alist '("\\.jai\\'" . jai-mode))
-(add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
-(add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode))
-(add-to-list 'auto-mode-alist '("\\.tl\\'" . teal-mode))
-(add-to-list 'auto-mode-alist '("\\.um\\'" . umka-mode))
-(add-to-list 'auto-mode-alist '("\\.c3i?\\'" . c3-mode))
+;;; Modes in local/, each loaded when a file of its kind is first opened
+(dolist (entry '(("\\.[bh]asm\\'" . basm-mode)
+                 ("\\.porth\\'" . porth-mode)
+                 ("\\.noq\\'" . noq-mode)
+                 ("\\.jai\\'" . jai-mode)
+                 ("\\.tl\\'" . teal-mode)
+                 ("\\.um\\'" . umka-mode)
+                 ("\\.c3i?\\'" . c3-mode)
+                 ("\\.asm\\'" . fasm-mode)
+                 ("\\.[hc]\\(pp\\)?\\'" . simpc-mode)
+                 ("\\.b\\'" . simpc-mode)))
+  (let ((mode (cdr entry)))
+    (autoload mode (symbol-name mode) nil t)
+    (add-to-list 'auto-mode-alist entry)))
 
 (dolist (command '(tatr-create-from-title
                    tatr-create-from-todo-at-point
@@ -123,34 +112,18 @@
   (whitespace-mode 1)
   (add-hook 'before-save-hook 'delete-trailing-whitespace nil t))
 
-(add-hook 'tuareg-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'c++-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'c-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'simpc-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'emacs-lisp-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'java-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'lua-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'rust-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'scala-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'markdown-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'haskell-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'python-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'erlang-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'asm-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'fasm-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'go-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'nim-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'yaml-mode-hook 'rc/set-up-whitespace-handling)
-(add-hook 'porth-mode-hook 'rc/set-up-whitespace-handling)
+(dolist (hook '(tuareg-mode-hook c++-mode-hook c-mode-hook simpc-mode-hook
+                emacs-lisp-mode-hook java-mode-hook lua-mode-hook rust-mode-hook
+                scala-mode-hook markdown-mode-hook haskell-mode-hook python-mode-hook
+                erlang-mode-hook asm-mode-hook fasm-mode-hook go-mode-hook
+                nim-mode-hook yaml-mode-hook porth-mode-hook))
+  (add-hook hook 'rc/set-up-whitespace-handling))
 
 ;;; display-line-numbers-mode
 (setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 1)
 
 ;;; magit
-;; magit requres this lib, but it is not installed automatically on
-;; Windows.
-(rc/require 'cl-lib)
 (rc/require 'magit)
 
 (setq magit-auto-revert-mode nil)
@@ -169,9 +142,9 @@
 (global-set-key (kbd "C-:")         'mc/skip-to-previous-like-this)
 
 ;;; dired
-(require 'dired-x)
-(setq dired-omit-files
-      (concat dired-omit-files "\\|^\\..+$"))
+(with-eval-after-load 'dired
+  (require 'dired-x)
+  (setq dired-omit-files (concat dired-omit-files "\\|^\\..+$")))
 (setq-default dired-dwim-target t)
 (setq dired-listing-switches "-alh")
 (setq dired-mouse-drag-files t)
@@ -191,7 +164,7 @@
 
 (require 'yasnippet)
 
-(setq yas/triggers-in-field nil)
+(setq yas-triggers-in-field nil)
 (setq yas-snippet-dirs (list (locate-user-emacs-file "snippets")))
 
 (yas-global-mode 1)
@@ -301,10 +274,8 @@
  'qml-mode
  'ag
  'elpy
- 'typescript-mode
  'rfc-mode
- 'sml-mode
- )
+ 'sml-mode)
 
 (defun astyle-buffer (&optional justify)
   (interactive)
@@ -315,15 +286,14 @@
      "astyle --style=kr"
      nil
      t)
-    (goto-line saved-line-number)))
+    (goto-char (point-min))
+    (forward-line (1- saved-line-number))))
 
 ;; Without this guard, M-q would replace the buffer with a shell error.
 (when (executable-find "astyle")
   (add-hook 'simpc-mode-hook
             (lambda ()
               (setq-local fill-paragraph-function 'astyle-buffer))))
-
-(require 'compile)
 
 (defun rc/compile-or-recompile ()
   (interactive)
@@ -336,6 +306,7 @@
 
 ;; pascalik.pas(24,44) Error: Can't evaluate constant expression
 
-(add-to-list 'compilation-error-regexp-alist
-             '("\\([a-zA-Z0-9\\.]+\\)(\\([0-9]+\\)\\(,\\([0-9]+\\)\\)?) \\(Warning:\\)?"
-               1 2 (4) (5)))
+(with-eval-after-load 'compile
+  (add-to-list 'compilation-error-regexp-alist
+               '("\\([a-zA-Z0-9\\.]+\\)(\\([0-9]+\\)\\(,\\([0-9]+\\)\\)?) \\(Warning:\\)?"
+                 1 2 (4) (5))))

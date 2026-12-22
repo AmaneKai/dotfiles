@@ -2,12 +2,29 @@
 # Region screenshot -> file, with the file's path left in the clipboard as text.
 # Pasting the path into Claude Code attaches the image (image paste from the
 # clipboard is unreliable).
-dir="$HOME/Pictures/Screenshots"
-mkdir -p "$dir"
-file="$dir/ss-$(date +%Y%m%d-%H%M%S).png"
 
-spectacle -b -n -r -o "$file" || exit 1
-[[ -s $file ]] || exit 1
+set -uo pipefail
 
-printf '%s' "$file" | wl-copy
-notify-send -t 1500 "Screenshot saved" "$file"
+readonly SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
+readonly NOTIFY_TIMEOUT_MS=1500
+
+main() {
+    local command_name
+    for command_name in spectacle wl-copy notify-send; do
+        command -v "$command_name" >/dev/null && continue
+        echo "ss-path: missing $command_name" >&2
+        return 1
+    done
+
+    mkdir -p "$SCREENSHOT_DIR" || return
+    local file
+    file="$SCREENSHOT_DIR/ss-$(date +%Y%m%d-%H%M%S).png"
+    spectacle -b -n -r -o "$file" || return
+    # Cancelling the region leaves an empty file or none.
+    [[ -s "$file" ]] || return 1
+
+    printf '%s' "$file" | wl-copy
+    notify-send -t "$NOTIFY_TIMEOUT_MS" "Screenshot saved" "$file"
+}
+
+main "$@"

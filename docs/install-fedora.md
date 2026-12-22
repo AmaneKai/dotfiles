@@ -17,10 +17,9 @@ RPM Fusion (needed for full ffmpeg and the nonfree Intel media driver):
 sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
 ```
 
-COPR (wezterm, ghostty):
+COPR (ghostty):
 
 ```bash
-sudo dnf copr enable -y wezfurlong/wezterm-nightly
 sudo dnf copr enable -y scottames/ghostty
 ```
 
@@ -29,7 +28,7 @@ sudo dnf copr enable -y scottames/ghostty
 X11 session (i3, system):
 
 ```bash
-sudo dnf install -y xorg-x11-server-Xorg xorg-x11-xinit xrdb xrandr xev xorg-x11-drv-synaptics-legacy
+sudo dnf install -y xorg-x11-server-Xorg xrdb xrandr xev xorg-x11-drv-synaptics-legacy
 ```
 
 KDE X11 session (optional, only to keep Plasma on X11). If dnf reports a file conflict with `kmime`, remove the old `kmime` package first:
@@ -74,7 +73,7 @@ fc-cache -f
 Japanese input (not configured by the repo):
 
 ```bash
-sudo dnf install -y fcitx5 fcitx5-autostart fcitx5-mozc fcitx5-gtk fcitx5-qt fcitx5-configtool qt5ct
+sudo dnf install -y fcitx5 fcitx5-autostart fcitx5-mozc fcitx5-gtk fcitx5-qt fcitx5-configtool
 ```
 
 Power, video, hardware. Do not install `tlp`. If `tuned-ppd` is installed it conflicts with power-profiles-daemon; which one Fedora KDE 44 ships by default is UNVERIFIED:
@@ -140,12 +139,11 @@ npm install -g prettier eslint_d
 
 gradle: not in Fedora. Download from https://services.gradle.org/distributions/ or use SDKMAN (UNVERIFIED).
 
-Rose Pine GTK theme and cursor (not packaged):
+Rose Pine GTK theme for i3 (not packaged):
 
 ```bash
-mkdir -p ~/.themes ~/.icons
+mkdir -p ~/.themes
 curl -fsSL https://github.com/rose-pine/gtk/releases/download/v2.2.0/gtk3.tar.gz | tar -xz --strip-components=1 -C ~/.themes gtk3/rose-pine-gtk
-curl -fsSL https://github.com/rose-pine/cursor/releases/download/v1.1.0/BreezeX-RosePine-Linux.tar.xz | tar -xJ -C ~/.icons
 ```
 
 Debug adapters (same recipe on every distro, paths match `nvim/.config/nvim/lua/plugins/dap.lua`):
@@ -190,14 +188,13 @@ git checkout linux
 
 ## 8. Stow
 
-Create the parent directories first so stow links files, not whole directories. Otherwise installers that write to `~/.local/bin` or `~/bin` write into the repo. Move existing shell and X start files out of the way.
+Create the parent directories first so stow links files, not whole directories. Otherwise installers that write to `~/.local/bin` or `~/bin` write into the repo. Move an existing `~/.zshrc` out of the way.
 
 ```bash
-mkdir -p ~/.config ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.local/bin ~/bin ~/.icons ~/.emacs.d
+mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
-mv ~/.xinitrc ~/.xinitrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock kde nmdmenu nvim picom rofi scripts tmux wezterm xinit xresources zsh
+stow autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh
 ```
 
 ## 9. System files
@@ -208,9 +205,10 @@ Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and 
 ~/Dotfiles/system/install.sh
 ```
 
-## 10. Session start file
+## 10. Session
 
-`~/.xinitrc` comes from the `xinit` stow package. It loads `~/.Xresources`, sets the fcitx input method variables, and starts i3 for `startx`. With a display manager (SDDM), pick the i3 session instead; `~/.xinitrc` is then not read and the input method variables must be set another way (UNVERIFIED which file the display manager reads).
+Pick the i3 or the Plasma session on the login screen. The repo ships no `~/.xinitrc`, so the
+display manager starts i3.
 
 ## 11. Machine-specific
 
@@ -232,7 +230,7 @@ balooctl6 disable
 sudo reboot
 ```
 
-Log into the i3 session, or on a tty run `startx`. Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
+Log in to the i3 session. Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
 
 ```bash
 sudo systemctl enable autorandr.service
@@ -243,8 +241,6 @@ sudo systemctl enable autorandr.service
 | Command | Expected |
 | --- | --- |
 | `readlink ~/.zshrc` | `Dotfiles/zsh/.zshrc` |
-| `readlink ~/.xinitrc` | `Dotfiles/xinit/.xinitrc` |
-| `readlink ~/.config/gtk-3.0/settings.ini` | `../../Dotfiles/gtk/.config/gtk-3.0/settings.ini` |
 | `readlink ~/.local/bin/fconv` | `../../Dotfiles/scripts/.local/bin/fconv` |
 | `readlink ~/.config/i3` | `../Dotfiles/i3/.config/i3` (per-file links if `~/.config/i3` already existed) |
 | `echo $SHELL` | `/usr/bin/zsh` |

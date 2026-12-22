@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.freedesktop.Notifications
-Exec=/home/amane/.config/hypr/scripts/notification-shell.sh

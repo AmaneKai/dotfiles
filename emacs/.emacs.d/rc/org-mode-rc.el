@@ -1,3 +1,5 @@
+;;; org-mode-rc.el --- Org settings -*- lexical-binding: t; -*-
+
 (global-set-key (kbd "C-x a") 'org-agenda)
 (global-set-key (kbd "C-c C-x j") #'org-clock-jump-to-current-clock)
 
@@ -6,20 +8,11 @@
 (setq org-export-backends '(md))
 
 (defun rc/org-increment-move-counter ()
+  "Add one to the MOVE_COUNTER property of the heading at point."
   (interactive)
-
-  (defun default (x d)
-    (if x x d))
-
-  (let* ((point (point))
-         (move-counter-name "MOVE_COUNTER")
-         (move-counter-value (-> (org-entry-get point move-counter-name)
-                                 (default "0")
-                                 (string-to-number)
-                                 (1+))))
-    (org-entry-put point move-counter-name
-                   (number-to-string move-counter-value)))
-  nil)
+  (let* ((name "MOVE_COUNTER")
+         (count (string-to-number (or (org-entry-get (point) name) "0"))))
+    (org-entry-put (point) name (number-to-string (1+ count)))))
 
 (defun rc/org-get-heading-name ()
   (nth 4 (org-heading-components)))
@@ -27,6 +20,7 @@
 (defun rc/org-kill-heading-name-save ()
   (interactive)
   (let ((heading-name (rc/org-get-heading-name)))
+    (unless heading-name (user-error "Not on a heading"))
     (kill-new heading-name)
     (message "Kill \"%s\"" heading-name)))
 
@@ -64,5 +58,5 @@
          "* TODO %?\n  SCHEDULED: %t\n")
         ("K" "Cliplink capture task" entry (file "~/Documents/Agenda/Tasks.org")
          "* TODO %(org-cliplink-capture) \n  SCHEDULED: %t\n" :empty-lines 1)))
-(define-key global-map "\C-cc" 'org-capture)
+(global-set-key (kbd "C-c c") 'org-capture)
 

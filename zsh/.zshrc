@@ -23,22 +23,29 @@ export MESA_GL_VERSION_OVERRIDE=4.5
 export MESA_GLSL_VERSION_OVERRIDE=450
 export vblank_mode=0
 
+export BUN_INSTALL="$HOME/.bun"
+
+# (N-/) keeps only the folders that exist, so missing toolchains leave no dead entries.
 typeset -U path
 path=(
-    "$HOME/.cargo/bin"
-    "$DOTFILES/bin"
     "$HOME/.local/bin"
-    "$HOME/.npm-global/bin"
-    "$HOME/.bun/bin"
-    "$HOME/.ghcup/bin"
-    "$HOME/.deno/bin"
-    "$HOME/.opencode/bin"
-    "/usr/bin"
+    "$HOME/.cargo/bin"(N-/)
+    "$DOTFILES/bin"
+    "$HOME/.npm-global/bin"(N-/)
+    "$BUN_INSTALL/bin"(N-/)
+    "$HOME/.ghcup/bin"(N-/)
+    "$HOME/.deno/bin"(N-/)
     $path
 )
 
-[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+for env_file in "$HOME/.cargo/env" "$HOME/.ghcup/env" "$HOME/.deno/env" "$BUN_INSTALL/_bun"; do
+    [[ -s "$env_file" ]] && source "$env_file"
+done
+unset env_file
+
+command -v go &>/dev/null && path+=("$(go env GOPATH)/bin")
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
+command -v java &>/dev/null && export JAVA_HOME="${$(readlink -f "$(command -v java)"):h:h}"
 
 bindkey -s '^f' 'tmux-sessionizer\n'
 
@@ -47,13 +54,16 @@ alias vi="nvim"
 alias em="emacsclient -nw -a ''"
 alias emg="emacsclient -c -n -a ''"
 
-alias ls="eza --icons=auto"
-alias ll="eza -lg --icons=auto"
-alias la="eza -lag --icons=auto"
-alias l="eza --tree --git-ignore --icons=auto --level=3 --group-directories-first"
+_eza="eza --icons=auto"
+alias ls="$_eza"
+alias ll="$_eza -lg"
+alias la="$_eza -lag"
+alias l="$_eza --tree --git-ignore --level=3 --group-directories-first"
+unset _eza
 
 alias grun="./gradlew run -q --console=plain"
 alias jqinit='npm init -y && npm install --save-dev @types/jquery'
+alias preflight="bunx prisma generate && bun run check && bun run test && bun run build"
 
 alias ytdl-mp3="yt-dlp -x --audio-format mp3 --audio-quality 0"
 alias ytdl-mp4="yt-dlp -f 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best'"
@@ -67,32 +77,8 @@ _git-purge() {
 }
 
 ginit() {
-    local project_name=$1
-    if [[ -z "$project_name" ]]; then
-        echo "Usage: ginit <project-name>"; return 1
-    fi
+    local project_name="${1:?usage: ginit <project-name>}"
     gradle init --type java-application --package "$project_name"
 }
 
-if command -v go &>/dev/null; then
-    export PATH=$PATH:$(go env GOPATH)/bin
-fi
-
-export BUN_INSTALL="$HOME/.bun"
-[ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
-
-[ -f "$HOME/.ghcup/env" ] && source "$HOME/.ghcup/env"
-
-alias preflight="bunx prisma generate && bun run check && bun run test && bun run build"
-
-if command -v java &>/dev/null; then
-    export JAVA_HOME="${$(readlink -f "$(command -v java)"):h:h}"
-fi
-
-[[ -f "$HOME/.deno/env" ]] && source "$HOME/.deno/env"
-
-[[ -x "$HOME/.local/bin/organize-downloads" ]] && "$HOME/.local/bin/organize-downloads" --quiet
-
-
-# Added by Antigravity CLI installer
-export PATH="/home/amane/.local/bin:$PATH"
+command -v organize-downloads &>/dev/null && organize-downloads --quiet

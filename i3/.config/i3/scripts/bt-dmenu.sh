@@ -23,7 +23,9 @@ device_label() {
 }
 
 audio_sink_of() {
-  awk -v prefix="bluez_output.${1//:/_}" 'index($2, prefix) == 1 { print $2; exit }' <<< "$(pactl list sinks short)"
+  local prefix="bluez_output.${1//:/_}" sinks
+  sinks=$(pactl list sinks short)
+  awk -v prefix="$prefix" 'index($2, prefix) == 1 { print $2; exit }' <<< "$sinks"
 }
 
 use_as_audio_output_once_ready() {

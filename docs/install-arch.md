@@ -10,14 +10,13 @@ sudo pacman -Syu --needed git stow base-devel curl tar unzip gzip
 
 ## 2. Extra repos
 
-AUR. No helper assumed; with `yay` installed, `yay -S i3lock-color python-jupytext rose-pine-gtk-theme rose-pine-cursor` does the same. `i3lock-color` replaces `i3lock` (it provides and conflicts with it). Without it the lock screen does not work.
+AUR. No helper assumed; with `yay` installed, `yay -S i3lock-color python-jupytext rose-pine-gtk-theme` does the same. `i3lock-color` replaces `i3lock` (it provides and conflicts with it). Without it the lock screen does not work.
 
 ```bash
 mkdir -p ~/aur && cd ~/aur
 git clone https://aur.archlinux.org/i3lock-color.git && (cd i3lock-color && makepkg -si)
 git clone https://aur.archlinux.org/python-jupytext.git && (cd python-jupytext && makepkg -si)
 git clone https://aur.archlinux.org/rose-pine-gtk-theme.git && (cd rose-pine-gtk-theme && makepkg -si)
-git clone https://aur.archlinux.org/rose-pine-cursor.git && (cd rose-pine-cursor && makepkg -si)
 ```
 
 Optional, ghcup from AUR instead of its installer:
@@ -31,7 +30,7 @@ cd ~/aur && git clone https://aur.archlinux.org/ghcup-hs-bin.git && (cd ghcup-hs
 X11 session (i3, system):
 
 ```bash
-sudo pacman -S --needed xorg-server xorg-xinit xorg-xrdb xorg-xrandr xorg-xev xf86-input-synaptics
+sudo pacman -S --needed xorg-server xorg-xrdb xorg-xrandr xorg-xev xf86-input-synaptics
 ```
 
 Audio. Answer yes if pacman offers to remove `pulseaudio`:
@@ -55,7 +54,7 @@ sudo pacman -S --needed ttf-jetbrains-mono-nerd adobe-source-han-sans-jp-fonts n
 Japanese input (not configured by the repo):
 
 ```bash
-sudo pacman -S --needed fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt fcitx5-configtool qt5ct
+sudo pacman -S --needed fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt fcitx5-configtool
 ```
 
 Power, video, hardware. Do not install `tlp` or `libva-intel-driver`:
@@ -149,14 +148,13 @@ git checkout linux
 
 ## 8. Stow
 
-Create the parent directories first so stow links files, not whole directories. Otherwise installers that write to `~/.local/bin` or `~/bin` write into the repo. Move existing shell and X start files out of the way.
+Create the parent directories first so stow links files, not whole directories. Otherwise installers that write to `~/.local/bin` or `~/bin` write into the repo. Move an existing `~/.zshrc` out of the way.
 
 ```bash
-mkdir -p ~/.config ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.local/bin ~/bin ~/.icons ~/.emacs.d
+mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d
 mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
-mv ~/.xinitrc ~/.xinitrc.pre-stow 2>/dev/null
 cd ~/Dotfiles
-stow autorandr dunst emacs fastfetch fish ghostty git gtk i3 i3lock nmdmenu nvim picom rofi scripts tmux wezterm xinit xresources zsh
+stow autorandr brave emacs fastfetch fish ghostty git i3 i3lock kde nvim scripts tmux zsh
 ```
 
 ## 9. System files
@@ -167,9 +165,10 @@ Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and 
 ~/Dotfiles/system/install.sh
 ```
 
-## 10. Session start file
+## 10. Session
 
-`~/.xinitrc` comes from the `xinit` stow package. It loads `~/.Xresources`, sets the fcitx input method variables, and starts i3 for `startx`.
+Pick the i3 or the Plasma session on the login screen. The repo ships no `~/.xinitrc`, so the
+display manager starts i3.
 
 ## 11. Machine-specific
 
@@ -179,17 +178,13 @@ mkdir -p ~/Pictures
 
 Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
 
-## 12. Reboot and start X
+## 12. Reboot
 
 ```bash
 sudo reboot
 ```
 
-Log in on tty1, then:
-
-```bash
-startx
-```
+Log in to the i3 session.
 
 Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
 
@@ -202,8 +197,6 @@ sudo systemctl enable autorandr.service
 | Command | Expected |
 | --- | --- |
 | `readlink ~/.zshrc` | `Dotfiles/zsh/.zshrc` |
-| `readlink ~/.xinitrc` | `Dotfiles/xinit/.xinitrc` |
-| `readlink ~/.config/gtk-3.0/settings.ini` | `../../Dotfiles/gtk/.config/gtk-3.0/settings.ini` |
 | `readlink ~/.local/bin/fconv` | `../../Dotfiles/scripts/.local/bin/fconv` |
 | `readlink ~/.config/i3` | `../Dotfiles/i3/.config/i3` (per-file links if `~/.config/i3` already existed) |
 | `echo $SHELL` | `/usr/bin/zsh` |

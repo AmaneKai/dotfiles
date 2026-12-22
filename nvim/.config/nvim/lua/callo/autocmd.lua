@@ -1,3 +1,6 @@
+local INDENT_WIDTH = 2
+local YANK_HIGHLIGHT_MS = 100
+
 local TWO_SPACE_FILETYPES = {
   "javascript", "typescript", "javascriptreact", "typescriptreact",
   "html", "css", "scss", "json", "jsonc", "svelte", "vue",
@@ -8,16 +11,16 @@ vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("TwoSpaceIndent", { clear = true }),
   pattern = TWO_SPACE_FILETYPES,
   callback = function()
-    vim.opt_local.tabstop = 2
-    vim.opt_local.softtabstop = 2
-    vim.opt_local.shiftwidth = 2
+    vim.opt_local.tabstop = INDENT_WIDTH
+    vim.opt_local.softtabstop = INDENT_WIDTH
+    vim.opt_local.shiftwidth = INDENT_WIDTH
     vim.opt_local.expandtab = true
   end,
 })
 
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("HighlightYank", { clear = true }),
-  callback = function() vim.hl.on_yank({ timeout = 100 }) end,
+  callback = function() vim.hl.on_yank({ timeout = YANK_HIGHLIGHT_MS }) end,
 })
 
 local function restore_cursor(event)

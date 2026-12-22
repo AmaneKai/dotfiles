@@ -41,7 +41,7 @@ Debian family: `sudo dpkg-reconfigure keyboard-configuration`, pick Japanese 106
 | Session | X11. libinput and Wayland have no circular scroll |
 | Driver | Arch `xf86-input-synaptics`, Fedora `xorg-x11-drv-synaptics-legacy`, Debian family `xserver-xorg-input-synaptics` |
 | Config | `system/etc/X11/xorg.conf.d/70-synaptics.conf`, copied by `system/install.sh` |
-| Reload | Full X restart. Log out of i3 and run `startx` again. i3 restart is not enough |
+| Reload | Full X restart. Log out of i3 and log back in. i3 restart is not enough |
 | Decimal options | `MinSpeed`, `MaxSpeed`, `AccelFactor`, `CircScrollDelta` are ignored in xorg.conf. Set them with `synclient` at runtime |
 
 The repo does not set the decimal options anywhere. To add them, put one line in the i3 config (values UNVERIFIED, tune by hand):
@@ -68,20 +68,7 @@ Check on a new install:
 xev -event keyboard
 ```
 
-Press each key. A `keysym` line such as `XF86AudioMute` means i3 handles it. No output means the key arrives only as an ACPI event; use the acpid fallback below.
-
-### acpid fallback
-
-| Fact | Detail |
-| --- | --- |
-| Handler | acpid rules in `/etc/acpi/events/`, shipped from `system/etc/acpi/` by `system/install.sh` |
-| Placeholders | Write `__USER__` and `__UID__`; `system/install.sh` fills them in |
-| Percent sign | Write `%` as `%%` inside acpid rule files |
-| User context | acpid runs as root. Run the action as your user with `XDG_RUNTIME_DIR=/run/user/<UID>` or PipeWire is unreachable |
-| Mute key | Can fire several events per press. Debounce with `flock` |
-| Restart | If `systemctl restart acpid` does not pick up rules: `sudo systemctl stop acpid && sudo pkill -9 acpid; sudo systemctl start acpid` |
-
-Capture event strings with `acpi_listen` (package `acpid`).
+Press each key. A `keysym` line such as `XF86AudioMute` means i3 handles it. No output means the key arrives only as an ACPI event, which would need an acpid rule; the repo ships none.
 
 ## Bluetooth
 
@@ -146,10 +133,15 @@ Configs call `wpctl` (i3 volume keys) and `pactl` (audio and Bluetooth pickers).
 
 ## Japanese input
 
-`xinit/.xinitrc` sets these variables before i3 starts. Install fcitx5 and the Mozc engine (see `docs/packages.md`):
+Plasma starts fcitx5 itself. For i3, nothing in the repo sets the input method variables, so set
+them before the session starts, for example in `/etc/environment`. Install fcitx5 and the Mozc
+engine first (see `docs/packages.md`):
 
 ```sh
-export GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx SDL_IM_MODULE=fcitx
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+SDL_IM_MODULE=fcitx
 ```
 
 Add Mozc in `fcitx5-configtool` after first login.

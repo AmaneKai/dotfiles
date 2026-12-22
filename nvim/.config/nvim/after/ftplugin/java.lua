@@ -1,11 +1,17 @@
+local ROOT_MARKERS = {
+  "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", "mvnw", "gradlew", ".git",
+}
+local HASH_LENGTH = 8
+
 local ok, jdtls = pcall(require, "jdtls")
 if not ok then return end
 
-local root = vim.fs.root(0, { "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", "mvnw", "gradlew", ".git" })
+local root = vim.fs.root(0, ROOT_MARKERS)
 if not root then return end
 
 -- one persistent workspace per project so the index is reused between sessions
-local workspace = vim.fn.stdpath("cache") .. "/jdtls/" .. vim.fs.basename(root) .. "_" .. vim.fn.sha256(root):sub(1, 8)
+local project_id = vim.fs.basename(root) .. "_" .. vim.fn.sha256(root):sub(1, HASH_LENGTH)
+local workspace = vim.fn.stdpath("cache") .. "/jdtls/" .. project_id
 
 local cmd = {
   "jdtls",

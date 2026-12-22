@@ -6,8 +6,13 @@ local spec = use_local_dev
 
 spec.build = "cd server && bun install"
 spec.event = { "BufEnter *.ipynb", "BufWinEnter *.ipynb" }
-spec.cmd =
-  { "IpynbPeekOpen", "IpynbPeekClose", "IpynbPeekRunCell", "IpynbPeekRunAll", "IpynbPeekRestartKernel" }
+spec.cmd = {
+  "IpynbPeekOpen",
+  "IpynbPeekClose",
+  "IpynbPeekRunCell",
+  "IpynbPeekRunAll",
+  "IpynbPeekRestartKernel",
+}
 spec.config = function()
   require("ipynb-peek").setup({
     debounce_ms = 60,

@@ -31,8 +31,7 @@ Where Debian and Ubuntu names differ, the cell reads `trixie / noble`.
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
 | Xorg server | i3 session | n/a | xorg-server | xorg-x11-server-Xorg | xserver-xorg |
-| startx | `xinit/.xinitrc` | n/a | xorg-xinit | xorg-x11-xinit | xinit |
-| xrdb | load `~/.Xresources` | `xinit/.xinitrc` | xorg-xrdb | xrdb | x11-xserver-utils |
+| xrdb | set Xft DPI per display | `scripts/.local/bin/display-auto` | xorg-xrdb | xrdb | x11-xserver-utils |
 | xrandr | display rule | `scripts/.local/bin/display-auto` | xorg-xrandr | xrandr | x11-xserver-utils |
 | synaptics driver, synclient | circular scroll | `system/etc/X11/xorg.conf.d/70-synaptics.conf` | xf86-input-synaptics | xorg-x11-drv-synaptics-legacy | xserver-xorg-input-synaptics |
 | xev | check whether F-keys reach X | `docs/hardware-cf-sv7.md` | xorg-xev | xev | x11-utils |
@@ -69,35 +68,32 @@ Where Debian and Ubuntu names differ, the cell reads `trixie / noble`.
 
 Do not install `pulseaudio` alongside `pipewire-pulse`. They conflict.
 
-## Look (gtk, picom packages)
+## i3 look
 
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
-| picom | optional compositor, not started by i3 (suspected of lagging Brave on the CF-SV7, unconfirmed) | `picom/.config/picom/picom.conf` | picom | picom | picom |
-| Rose Pine GTK theme `rose-pine-gtk` | GTK apps | `gtk/.config/gtk-3.0/settings.ini`, `gtk/.gtkrc-2.0` | rose-pine-gtk-theme (AUR) | manual | manual |
-| Rose Pine cursor `BreezeX-RosePine-Linux` | cursor | `gtk/.icons/default/index.theme`, `xresources/.Xresources` | rose-pine-cursor (AUR) | manual | manual |
-| Papirus icons `Papirus-Dark` | GTK icons, dunst | `gtk/.config/gtk-3.0/settings.ini`, `dunst/.config/dunst/dunstrc` | papirus-icon-theme | papirus-icon-theme | papirus-icon-theme |
-| powerprofilesctl | power profile switching | n/a | power-profiles-daemon | power-profiles-daemon | power-profiles-daemon |
+| Rose Pine GTK theme `rose-pine-gtk` | GTK apps in i3 | `i3/.config/i3/config` | rose-pine-gtk-theme (AUR) | manual | manual |
+| Papirus icons `Papirus-Dark` | GTK icons in i3 | `i3/.config/i3/config` | papirus-icon-theme | papirus-icon-theme | papirus-icon-theme |
 
 ## Fonts
 
 | Font | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
-| JetBrainsMono Nerd Font | rofi, dunst, lock, wezterm | `i3lock/bin/lock.sh`, `wezterm/.config/wezterm/wezterm.lua` | ttf-jetbrains-mono-nerd | manual | manual |
+| JetBrainsMono Nerd Font | lock screen, Emacs | `i3lock/bin/lock.sh`, `emacs/.emacs.d/init.el` | ttf-jetbrains-mono-nerd | manual | manual |
 | Source Han Sans JP | Japanese UI text | n/a | adobe-source-han-sans-jp-fonts | adobe-source-han-sans-jp-fonts | not packaged. fonts-noto-cjk has the same glyphs under the name Noto Sans CJK JP. Whether i3 falls back to it: UNVERIFIED |
-| Noto Sans CJK JP | wezterm fallback | `wezterm/.config/wezterm/wezterm.lua` | noto-fonts-cjk | google-noto-sans-cjk-fonts | fonts-noto-cjk |
-| Noto Color Emoji | wezterm fallback | `wezterm/.config/wezterm/wezterm.lua` | noto-fonts-emoji | google-noto-color-emoji-fonts | fonts-noto-color-emoji |
+| Noto Sans CJK JP | Japanese fallback | n/a | noto-fonts-cjk | google-noto-sans-cjk-fonts | fonts-noto-cjk |
+| Noto Color Emoji | emoji fallback | n/a | noto-fonts-emoji | google-noto-color-emoji-fonts | fonts-noto-color-emoji |
 
 ## Japanese input
 
 | Tool | Used by | Where | Arch | Fedora | Debian family |
 | --- | --- | --- | --- | --- | --- |
-| fcitx5 | IME | `xinit/.xinitrc`, `wezterm/.config/wezterm/wezterm.lua` | fcitx5 | fcitx5 fcitx5-autostart | fcitx5 |
+| fcitx5 | IME | n/a | fcitx5 | fcitx5 fcitx5-autostart | fcitx5 |
 | Mozc engine | Japanese | n/a | fcitx5-mozc | fcitx5-mozc | fcitx5-mozc |
 | GTK module | GTK_IM_MODULE | n/a | fcitx5-gtk | fcitx5-gtk | fcitx5-frontend-gtk3 |
 | Qt module | QT_IM_MODULE | n/a | fcitx5-qt | fcitx5-qt | fcitx5-frontend-qt5 |
 | Config tool | setup | n/a | fcitx5-configtool | fcitx5-configtool | fcitx5-config-qt |
-| qt5ct | QT_QPA_PLATFORMTHEME | `zsh/.zshrc`, `fish/.config/fish/config.fish` | qt5ct | qt5ct | qt5ct |
+| plasma-integration | `QT_QPA_PLATFORMTHEME=kde` outside Plasma | `zsh/.zshrc`, `fish/.config/fish/config.fish` | plasma-integration | plasma-integration | plasma-integration |
 
 ## Power, video, hardware (not configured in repo)
 
@@ -105,7 +101,6 @@ Do not install `pulseaudio` alongside `pipewire-pulse`. They conflict.
 | --- | --- | --- | --- | --- | --- |
 | power-profiles-daemon | power profiles | n/a | power-profiles-daemon | power-profiles-daemon | power-profiles-daemon |
 | thermald | Intel thermal | n/a | thermald | thermald | thermald |
-| acpid | optional fallback for F4, F5, F6 when they do not reach X | `system/install.sh` | acpid | acpid | acpid |
 | Intel VA-API (iHD) | video decode | n/a | intel-media-driver | libva-intel-media-driver, or intel-media-driver (RPMF-nonfree) for full codecs | intel-media-va-driver, or intel-media-va-driver-non-free (Debian non-free, Ubuntu multiverse) |
 | vainfo | verify VA-API | n/a | libva-utils | libva-utils | vainfo |
 
@@ -218,9 +213,7 @@ Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.
 | debugpy | `python3 -m venv ~/.local/share/nvim/debugpy && ~/.local/share/nvim/debugpy/bin/pip install debugpy` |
 | js-debug | `curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz \| tar -xz -C ~/.local/share/nvim` (creates `js-debug/`) |
 | netcoredbg | `curl -fsSL https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-linux-amd64.tar.gz \| tar -xz -C ~/.local/share && ln -sf ~/.local/share/netcoredbg/netcoredbg ~/.local/bin/netcoredbg` |
-| networkmanager_dmenu | `sudo curl -fsSL -o /usr/local/bin/networkmanager_dmenu https://raw.githubusercontent.com/firecat53/networkmanager-dmenu/main/networkmanager_dmenu && sudo chmod +x /usr/local/bin/networkmanager_dmenu`. Needs PyGObject and libnm typelibs: Fedora `python3-gobject NetworkManager-libnm`, Debian family `python3-gi gir1.2-nm-1.0` |
 | i3lock-color | Clone https://github.com/Raymo111/i3lock-color and run `./install-i3lock-color.sh`. Build dependencies: see its README (UNVERIFIED per distro) |
-| wezterm apt repo | See `docs/install-debian.md` |
 | gradle | Download from https://services.gradle.org/distributions/ or use SDKMAN (UNVERIFIED) |
 | hopes | `go install github.com/AmaneKai/hopes@latest` (needs Go 1.26+, installs to `$(go env GOPATH)/bin`) |
 
@@ -230,6 +223,5 @@ Language servers other than jdtls are installed by mason.nvim (`lua/plugins/lsp.
 | --- | --- |
 | `bin/` | Used in place. `$DOTFILES/bin` is added to PATH by zsh and fish and called by tmux. `DOTFILES` is resolved from the stowed symlinks |
 | `system/` | Copied into `/etc` by `system/install.sh` |
-| `extras/` | Tools for other machines (`g14-power` for an ASUS G14). Not stowed |
-| `discord/` | Vencord theme. Copy by hand into the Vencord themes folder |
-| `docs/`, `assets/` | Documentation |
+| `docs/` | Documentation |
+| `assets/` | Wallpaper for the `kde` step of `bootstrap.sh` |

@@ -42,7 +42,9 @@ local function setup_netcoredbg(dap)
     args    = { "--interpreter=vscode" },
   }
   use_for_filetypes(dap, { "cs" }, {
-    launch_program("coreclr", { program = prompt_for_file("Program (.dll): ", vim.fn.getcwd() .. "/bin/Debug/") }),
+    launch_program("coreclr", {
+      program = prompt_for_file("Program (.dll): ", vim.fn.getcwd() .. "/bin/Debug/"),
+    }),
   })
 end
 
@@ -53,9 +55,16 @@ local function setup_js_debug(dap)
     port       = "${port}",
     executable = { command = "node", args = { JS_DEBUG_SERVER, "${port}" } },
   }
+  local pick_process = require("dap.utils").pick_process
   use_for_filetypes(dap, { "javascript", "typescript", "javascriptreact", "typescriptreact" }, {
-    { name = "Launch current file", type = "pwa-node", request = "launch", program = "${file}", cwd = "${workspaceFolder}" },
-    { name = "Attach to process", type = "pwa-node", request = "attach", processId = require("dap.utils").pick_process, cwd = "${workspaceFolder}" },
+    launch_program("pwa-node", { name = "Launch current file", program = "${file}" }),
+    {
+      name      = "Attach to process",
+      type      = "pwa-node",
+      request   = "attach",
+      processId = pick_process,
+      cwd       = "${workspaceFolder}",
+    },
   })
 end
 
@@ -76,9 +85,13 @@ local function dap_action(method)
   return function() require("dap")[method]() end
 end
 
+local function set_conditional_breakpoint()
+  require("dap").set_breakpoint(vim.fn.input("Condition: "))
+end
+
 local keys = {
   { "<leader>b",  dap_action("toggle_breakpoint"), desc = "Debug: toggle breakpoint" },
-  { "<leader>B",  function() require("dap").set_breakpoint(vim.fn.input("Condition: ")) end, desc = "Debug: conditional breakpoint" },
+  { "<leader>B",  set_conditional_breakpoint,      desc = "Debug: conditional breakpoint" },
   { "<leader>cc", dap_action("continue"),          desc = "Debug: start or continue" },
   { "<leader>cn", dap_action("step_over"),         desc = "Debug: step over" },
   { "<leader>ci", dap_action("step_into"),         desc = "Debug: step into" },

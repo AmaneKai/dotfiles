@@ -1,57 +1,74 @@
 #!/usr/bin/env bash
+# Sorts the files at the top of the Downloads folder into folders named after their extension.
+# Usage: organize-downloads [--quiet]
 
 set -Eeuo pipefail
 
-quiet=0
-[[ "${1:-}" == "--quiet" ]] && quiet=1
+readonly OTHER_DIR="other"
+readonly MAX_EXTENSION_LENGTH=24
+readonly LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/organize-downloads-$UID.lock"
 
-if [[ -n "${ORGANIZE_DOWNLOADS_DIR:-}" ]]
-then
-    downloads_dir=$ORGANIZE_DOWNLOADS_DIR
-elif command -v xdg-user-dir >/dev/null 2>&1
-then
-    downloads_dir=$(xdg-user-dir DOWNLOAD)
-else
-    downloads_dir="$HOME/Downloads"
-fi
-
-[[ -n "$downloads_dir" && "$downloads_dir" != "/" ]] || {
-    printf 'organize-downloads: unsafe Downloads path\n' >&2
-    exit 1
+downloads_dir() {
+    if [[ -n "${ORGANIZE_DOWNLOADS_DIR:-}" ]]; then
+        echo "$ORGANIZE_DOWNLOADS_DIR"
+        return
+    fi
+    command -v xdg-user-dir >/dev/null 2>&1 && xdg-user-dir DOWNLOAD && return
+    echo "$HOME/Downloads"
 }
 
-runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
-lock_file="$runtime_dir/organize-downloads-$UID.lock"
-
-mkdir -p "$downloads_dir"
-exec 9> "$lock_file"
-flock -n 9 || exit 0
-
-moved=0
-while IFS= read -r -d '' file
-do
-    name=${file##*/}
-
-    if [[ "$name" == *.* && "$name" != *. ]]
-    then
-        extension=${name##*.}
-        extension=${extension,,}
-    else
-        extension="other"
-    fi
-
-    case "$extension" in
-        part|crdownload|download|tmp) continue ;;
+# Browsers rename these once the download ends, so moving one would break it.
+is_unfinished() {
+    case "$1" in
+        part | crdownload | download | tmp) return 0 ;;
+        *) return 1 ;;
     esac
+}
 
-    [[ "$extension" =~ ^[[:alnum:]]{1,24}$ ]] || extension="other"
-    destination="$downloads_dir/$extension"
-    mkdir -p "$destination"
-    mv --backup=numbered -- "$file" "$destination/"
-    (( moved += 1 ))
-done < <(find "$downloads_dir" -mindepth 1 -maxdepth 1 -type f -print0)
+extension_of() {
+    local filename=$1
+    [[ "$filename" == *.* && "$filename" != *. ]] || { echo "$OTHER_DIR"; return; }
 
-if (( ! quiet && moved > 0 ))
-then
-    printf '✓ organized %d file(s) in %s\n' "$moved" "$downloads_dir"
-fi
+    local extension=${filename##*.}
+    extension=${extension,,}
+    # Anything odd becomes "other" so a filename cannot name a path outside Downloads.
+    [[ "$extension" =~ ^[[:alnum:]]{1,$MAX_EXTENSION_LENGTH}$ ]] || extension=$OTHER_DIR
+    echo "$extension"
+}
+
+organize_file() {
+    local file=$1 root=$2
+    local extension
+    extension=$(extension_of "${file##*/}")
+    is_unfinished "$extension" && return 1
+
+    mkdir -p "$root/$extension"
+    mv --backup=numbered -- "$file" "$root/$extension/"
+}
+
+main() {
+    local quiet=0
+    [[ "${1:-}" == --quiet ]] && quiet=1
+
+    local root
+    root=$(downloads_dir)
+    if [[ -z "$root" || "$root" == / ]]; then
+        echo "organize-downloads: unsafe Downloads path" >&2
+        return 1
+    fi
+    mkdir -p "$root"
+
+    # Every new shell runs this; the lock keeps two of them from moving the same files.
+    exec 9>"$LOCK_FILE"
+    flock -n 9 || return 0
+
+    local file moved=0
+    while IFS= read -r -d '' file; do
+        organize_file "$file" "$root" && moved=$((moved + 1))
+    done < <(find "$root" -mindepth 1 -maxdepth 1 -type f -print0)
+
+    (( quiet || moved == 0 )) && return 0
+    printf '✓ organized %d file(s) in %s\n' "$moved" "$root"
+}
+
+main "$@"

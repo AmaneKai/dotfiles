@@ -1,62 +1,57 @@
 #!/usr/bin/env bash
+# Opens a tmux session for a folder, or returns to it. Usage: tmux-sessionizer [folder]
+# Without a folder, picks one with fzf.
 
-SEARCH_PATHS=(
+readonly SEARCH_PATHS=(
     "${DOTFILES:-$HOME/Dotfiles}"
     "$HOME/Github"
     "$HOME/Codes"
     "$HOME/College"
     "$HOME/Downloads"
-    "$HOME/Pictures/Recordings/"
-    "$HOME/Pictures/Screenshots/"
+    "$HOME/Pictures/Recordings"
+    "$HOME/Pictures/Screenshots"
     "$HOME/LBYARCH"
 )
 
-list_potential_sessions() {
-    for dir in "${SEARCH_PATHS[@]}"; do
-        if [[ -d "$dir" ]]; then
-            echo "$dir"
-            find "$dir" -mindepth 1 -maxdepth 1 -type d
-        fi
+list_folders() {
+    local search_path
+    for search_path in "${SEARCH_PATHS[@]}"; do
+        [[ -d "$search_path" ]] || continue
+        echo "$search_path"
+        find "$search_path" -mindepth 1 -maxdepth 1 -type d
     done
 }
 
-get_session_name() {
-    local path=$1
-    basename "$path" | tr . _ | tr : _
+# tmux does not allow dots or colons in a session name.
+session_name() {
+    basename "$1" | tr '.:' '__'
 }
 
-switch_to_session() {
-    local name=$1
-    local path=$2
+open_session() {
+    local name=$1 folder=$2
 
-    if ! tmux has-session -t="$name" 2>/dev/null; then
-        tmux new-session -ds "$name" -c "$path"
+    # "=" asks for this exact name; without it tmux also accepts a longer one.
+    if ! tmux has-session -t "=$name" 2>/dev/null; then
+        tmux new-session -ds "$name" -c "$folder" || return
     fi
 
-    if [[ -z $TMUX ]]; then
-        tmux attach-session -t "$name"
-    else
-        tmux switch-client -t "$name"
+    if [[ -z "${TMUX:-}" ]]; then
+        tmux attach-session -t "=$name"
+        return
     fi
+    tmux switch-client -t "=$name"
 }
 
 main() {
-    local selected
+    local folder=${1:-}
+    [[ -n "$folder" ]] || folder=$(list_folders | fzf)
+    [[ -n "$folder" ]] || return 0
 
-    if [[ $# -eq 1 ]]; then
-        selected=$1
-    else
-        selected=$(list_potential_sessions | fzf)
+    if [[ ! -d "$folder" ]]; then
+        echo "tmux-sessionizer: no folder at $folder" >&2
+        return 1
     fi
-
-    if [[ -z "$selected" ]]; then
-        exit 0
-    fi
-
-    local session_name
-    session_name=$(get_session_name "$selected")
-
-    switch_to_session "$session_name" "$selected"
+    open_session "$(session_name "$folder")" "$folder"
 }
 
 main "$@"
