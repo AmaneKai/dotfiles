@@ -42,13 +42,13 @@ The other keys are the i3 defaults with vim directions (`h j k l`).
 ### Windows in a workspace
 
 Every new window becomes a tab, because the config sets `workspace_layout tabbed`.
-To see two windows at once, press `$mod+b` or `$mod+v` before you open the second program.
+To see two windows at once, press `$mod+Shift+\` or `$mod+Shift+-` to pick another tab on the workspace to split with (or pick `next window` to split the next app you open).
 
 | Key | Action |
 | --- | --- |
 | `$mod+h` / `j` / `k` / `l` | Focus the window on the left, below, above or on the right. In a tab bar, left and right switch tabs. |
 | `$mod+Shift+h` / `j` / `k` / `l` | Move the window in that direction. |
-| `$mod+b` / `$mod+v` | Make the next window open beside or below the focused one. |
+| `$mod+Shift+\` / `$mod+Shift+-` | Open the split picker to put another tab beside or below the focused one (or unsplit back to tabs). |
 | `$mod+w` / `$mod+s` / `$mod+e` | Set the container to tabbed, to stacking, or toggle the split direction. |
 | `$mod+a` | Focus the parent container, to move or change a whole group. |
 | `$mod+m` | Toggle fullscreen. |
@@ -163,6 +163,13 @@ Select a line to make it the default. Sound that is playing moves to the new out
 
 Use the built-in microphone with AirPods.
 The AirPods microphone switches the AirPods to a low-quality call mode.
+
+### Split picker
+
+`i3/.config/i3/scripts/split-dmenu.sh` (using `split-tree.py` to read the i3 container tree) lists every other tiled window on the current workspace.
+Select a window to put it beside (`h`) or below (`v`) the focused window.
+When the focused window is already in a split, `× unsplit` flattens the split back into tabs, and a filled dot (●) marks windows in the current split.
+When no other tiled window is open, or when you pick `+ next window`, the script sets the split direction for the next window you open.
 
 ### Brightness
 
