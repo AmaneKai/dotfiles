@@ -51,6 +51,31 @@
    `(,(regexp-opt (simpc-keywords) 'symbols) . font-lock-keyword-face)
    `(,(regexp-opt (simpc-types) 'symbols) . font-lock-type-face)))
 
+(defun simpc--statement-indentation ()
+  "Indentation of the line where the statement ending on this line began."
+  (save-excursion
+    (end-of-line)
+    (skip-chars-backward " \t;{")
+    (when (eq (char-before) ?\))
+      (ignore-errors (backward-list)))
+    (current-indentation)))
+
+(defun simpc--closing-brace-indentation ()
+  "Indentation of the statement that opened the block closed on this line."
+  (save-excursion
+    (back-to-indentation)
+    (let ((open (nth 1 (syntax-ppss))))
+      (if (not open)
+          0
+        (goto-char open)
+        (let ((brace-indentation (current-indentation)))
+          (skip-chars-backward " \t\n")
+          ;; A signature or condition before the brace may span several lines.
+          (if (not (eq (char-before) ?\)))
+              brace-indentation
+            (ignore-errors (backward-list))
+            (current-indentation)))))))
+
 (defun simpc--previous-non-empty-line ()
   "Returns either NIL when there is no such line or a pair (line . indentation)"
   (save-excursion
@@ -79,7 +104,7 @@
           nil
         ;; We found the previous non-empty line!
         (cons (thing-at-point 'line t)
-              (current-indentation))))))
+              (simpc--statement-indentation))))))
 
 (defun simpc--desired-indentation ()
   (let ((prev (simpc--previous-non-empty-line)))
@@ -90,15 +115,12 @@
             (prev-line (string-trim-right (car prev)))
             (prev-indent (cdr prev)))
         (cond
+         ((string-prefix-p "}" (string-trim-left cur-line))
+          (simpc--closing-brace-indentation))
          ((string-match-p "^\\s-*switch\\s-*(.+)" prev-line)
-          prev-indent)
-         ((and (string-suffix-p "{" prev-line)
-               (string-prefix-p "}" (string-trim-left cur-line)))
           prev-indent)
          ((string-suffix-p "{" prev-line)
           (+ prev-indent indent-len))
-         ((string-prefix-p "}" (string-trim-left cur-line))
-          (max (- prev-indent indent-len) 0))
          ((string-suffix-p ":" prev-line)
           (if (string-suffix-p ":" cur-line)
               prev-indent

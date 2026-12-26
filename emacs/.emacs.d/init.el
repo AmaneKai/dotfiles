@@ -29,6 +29,12 @@
 (show-paren-mode 1)
 
 (rc/require-theme 'gruber-darker)
+;; The theme's selection color is hard to see in a terminal.
+(set-face-attribute 'region nil :background "#2f5f9f")
+
+;;; With nothing selected, M-w and C-w act on the whole line
+(rc/require 'whole-line-or-region)
+(whole-line-or-region-global-mode 1)
 
 ;;; ido
 (rc/require 'smex 'ido-completing-read+)
@@ -98,6 +104,7 @@
   (let ((mode (cdr entry)))
     (autoload mode (symbol-name mode) nil t)
     (add-to-list 'auto-mode-alist entry)))
+(add-to-list 'interpreter-mode-alist '("teal" . teal-mode))
 
 (dolist (command '(tatr-create-from-title
                    tatr-create-from-todo-at-point
@@ -303,6 +310,9 @@
 
 (global-set-key (kbd "<f5>") #'rc/compile-or-recompile)
 (global-set-key (kbd "<f6>") #'compile)
+
+;; Loaded last so these keys win.
+(load (locate-user-emacs-file "rc/keys-rc.el"))
 
 ;; pascalik.pas(24,44) Error: Can't evaluate constant expression
 

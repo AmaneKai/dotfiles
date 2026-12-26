@@ -58,6 +58,10 @@ current_dpi() {
   xrdb -query | awk '$1 == "Xft.dpi:" { print $2 }'
 }
 
+is_locked() {
+  pgrep -xu "$(id -u)" i3lock > /dev/null
+}
+
 restart_i3_to_rescale() {
   pgrep -xu "$(id -u)" i3 > /dev/null || return 0
   env -u I3SOCK i3-msg restart > /dev/null
@@ -66,6 +70,8 @@ restart_i3_to_rescale() {
 apply_dpi() {
   local dpi=$1
   [[ $(current_dpi) == "$dpi" ]] && return 0
+  # An i3 restart can draw windows over the lock screen. lock.sh runs this again after unlock.
+  is_locked && return 0
   echo "Xft.dpi: $dpi" | xrdb -merge
   restart_i3_to_rescale
 }

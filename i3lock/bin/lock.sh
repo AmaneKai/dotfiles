@@ -55,10 +55,17 @@ styled=(
   --noinput-text=""
 )
 
+# An empty Enter counts toward pam_faillock, which locks the account after three failures.
+set -- --ignore-empty-password "$@"
+
 i3lock "$@" "${styled[@]}" &
 locker=$!
 
 # xss-lock holds off suspend until every copy of this fd is closed.
 [[ -n "${XSS_SLEEP_LOCK_FD:-}" ]] && exec {XSS_SLEEP_LOCK_FD}<&-
 
-wait "$locker" || exec i3lock "$@" --color="$BASE"
+wait "$locker" || i3lock "$@" --color="$BASE"
+
+# display-auto holds back rescaling while locked, so apply it once every i3lock process is gone.
+pidwait -xu "$(id -u)" i3lock
+exec "$HOME/.local/bin/display-auto"

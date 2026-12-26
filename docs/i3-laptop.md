@@ -116,6 +116,7 @@ i3 also runs `display-auto` at login. It is the first command that i3 starts.
 
 Zoom is the `Xft.dpi` value in the X resource database.
 When the value changes, `display-auto` restarts i3 in place so that the bar and the window titles use it. Your windows stay open.
+While the screen is locked, `display-auto` leaves the zoom alone. The lock script applies it after you unlock.
 A running program keeps its old zoom until you restart it. New programs use the new zoom.
 To change a zoom level, edit `LAPTOP_DPI` or `EXTERNAL_DPI` at the top of the script.
 
@@ -130,6 +131,8 @@ When the copied cookie fails, `display-auto` tries the newest cookie in `/run/us
 
 - The first section gives every keyboard the US layout.
 - The second section matches the built-in keyboard by name and gives it JIS 106.
+
+The first section also swaps Caps Lock and left Ctrl on every keyboard (`ctrl:swapcaps`).
 
 Later sections override earlier ones. X applies the layout when a keyboard connects.
 You need to restart X once after you install the file. After that, you never restart for a new keyboard.

@@ -18,8 +18,8 @@
         nginx-mode nim-mode nix-mode olivetti org-cliplink paredit
         php-mode powershell proof-general purescript-mode qml-mode
         racket-mode rfc-mode rust-mode scala-mode smex sml-mode tide
-        toml-mode tuareg typescript-mode uxntal-mode yaml-mode
-        yasnippet))
+        toml-mode tuareg typescript-mode uxntal-mode
+        whole-line-or-region yaml-mode yasnippet))
  '(warning-minimum-level :error)
  '(whitespace-style
    '(face tabs spaces trailing space-before-tab newline indentation empty
