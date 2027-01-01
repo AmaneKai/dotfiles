@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Persistent scratch popup, one per tmux session. It runs on its own tmux server,
+# so hiding the popup only detaches and whatever is running keeps running.
+# Usage (from display-popup): tmux-popupizer <toggle-key>
+
+key="${1:-g}"
+parent="$(tmux display-message -p '#{session_name}')"
+name="${parent//[^a-zA-Z0-9_-]/_}"
+socket="popup-$name"
+conf="${TMPDIR:-/tmp}/tmux-$socket.conf"
+
+cat > "$conf" <<CONF
+source-file ~/.tmux.conf
+set -g status off
+set -g detach-on-destroy on
+bind $key detach-client
+bind r source-file '$conf' \; display-message 'reloaded'
+unbind c
+unbind s
+unbind w
+unbind (
+unbind )
+CONF
+
+unset TMUX
+exec tmux -L "$socket" -f "$conf" new-session -A -s scratch

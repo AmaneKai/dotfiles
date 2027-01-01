@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+Swaps keys on the MacBook's own keyboard at every login, as macOS forgets them on restart.
+
+This runs hidutil directly, not through a script, so that only hidutil needs the Input Monitoring
+permission. Without it macOS accepts the swaps but ignores the ones for typing keys.
+
+Key codes, from Apple's TN2450:
+  0x700000039 Caps Lock    0x7000000E0 left Control
+  0x700000031 backslash    0x70000002A Backspace
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.dotfiles.remap-keys</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/hidutil</string>
+		<string>property</string>
+		<string>--matching</string>
+		<string>{"VendorID":0x5ac,"ProductID":0x281}</string>
+		<string>--set</string>
+		<string>{"UserKeyMapping":[
+			{"HIDKeyboardModifierMappingSrc":0x700000039,"HIDKeyboardModifierMappingDst":0x7000000E0},
+			{"HIDKeyboardModifierMappingSrc":0x7000000E0,"HIDKeyboardModifierMappingDst":0x700000039},
+			{"HIDKeyboardModifierMappingSrc":0x700000031,"HIDKeyboardModifierMappingDst":0x70000002A},
+			{"HIDKeyboardModifierMappingSrc":0x70000002A,"HIDKeyboardModifierMappingDst":0x700000031}
+		]}</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>

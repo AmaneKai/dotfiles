@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Turns the MacBook's key swaps on or off. Usage: remap-keys [--reset]
+#
+# The swaps are in dev.dotfiles.remap-keys.plist, which also applies them at every login. This
+# reruns that job instead of hidutil, because the job is what has the Input Monitoring permission.
+
+set -euo pipefail
+
+readonly JOB="dev.dotfiles.remap-keys"
+readonly JOB_FILE="$HOME/Library/LaunchAgents/$JOB.plist"
+# Only this keyboard is changed. Keep it the same as in the job.
+readonly BUILT_IN_KEYBOARD='{"VendorID":0x5ac,"ProductID":0x281}'
+
+turn_on() {
+    local domain
+    domain="gui/$(id -u)"
+    # Loaded afresh, so changes to the job's file are picked up.
+    launchctl bootout "$domain/$JOB" 2>/dev/null || true
+    launchctl bootstrap "$domain" "$JOB_FILE"
+}
+
+turn_off() {
+    hidutil property --matching "$BUILT_IN_KEYBOARD" --set '{"UserKeyMapping":[]}' >/dev/null
+}
+
+case "${1:-}" in
+"") turn_on ;;
+--reset) turn_off ;;
+*)
+    echo "usage: remap-keys [--reset]" >&2
+    exit 2
+    ;;
+esac

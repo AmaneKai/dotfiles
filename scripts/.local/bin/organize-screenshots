@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Sorts the files at the top of ~/Pictures: screenshots, screen recordings, everything else.
+
+set -uo pipefail
+
+readonly PICTURES_DIR="$HOME/Pictures"
+readonly SCREENSHOT_PATTERN='Screenshot*.png'
+readonly RECORDING_PATTERN='Screen Recording*.mov'
+
+# Moves the files that match the find conditions. -n keeps a file with the same name safe.
+move_matching() {
+    local target_dir="$PICTURES_DIR/$1"
+    shift
+    mkdir -p "$target_dir" || return
+    find "$PICTURES_DIR" -maxdepth 1 -type f ! -name '.*' "$@" -exec mv -n {} "$target_dir/" \;
+}
+
+main() {
+    [[ -d "$PICTURES_DIR" ]] || return 0
+
+    move_matching Screenshots -name "$SCREENSHOT_PATTERN"
+    move_matching Recordings -name "$RECORDING_PATTERN"
+    move_matching other ! -name "$SCREENSHOT_PATTERN" ! -name "$RECORDING_PATTERN"
+}
+
+main

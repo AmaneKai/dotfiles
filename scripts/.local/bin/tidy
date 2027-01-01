@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Runs the housekeeping scripts, at most once a day. Usage: tidy [--now]
+#
+# .zshrc starts this instead of launchd: macOS lets the terminal into ~/Downloads, but stops
+# background jobs unless bash itself is given full disk access.
+
+set -uo pipefail
+
+readonly TASKS=(organize-downloads organize-screenshots cleanup-dsstore)
+readonly INTERVAL_MINUTES=1440
+readonly STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/tidy-last-run"
+
+ran_recently() {
+    [[ -n "$(find "$STAMP" -mmin "-$INTERVAL_MINUTES" 2>/dev/null)" ]]
+}
+
+main() {
+    [[ "${1:-}" != --now ]] && ran_recently && return 0
+
+    # Stamped first, so shells opened meanwhile do not start a second run.
+    mkdir -p "$(dirname "$STAMP")" && touch "$STAMP" || return
+
+    local bin_dir task status=0
+    bin_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || return
+    for task in "${TASKS[@]}"; do
+        "$bin_dir/$task" && continue
+        echo "tidy: $task failed" >&2
+        status=1
+    done
+    return $status
+}
+
+main "$@"

@@ -1,0 +1,10 @@
+font-family = jetbrains mono
+font-size = 18
+theme = Rose Pine
+foreground = #ffffff
+background = #121212
+background-opacity = 0.98
+background-blur = 8
+window-padding-x = 10
+window-padding-y = 10
+cursor-style = block
