@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Makes closing the Discord window quit Discord instead of hiding it in the tray.
+# Edits only that setting: the files also hold private data, so they are not in the dotfiles.
+
+set -euo pipefail
+
+readonly CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/discord"
+
+fail() {
+  printf 'discord-no-tray: %s\n' "$1" >&2
+  exit 1
+}
+
+turn_off() {
+  local file=$1 key=$2
+  [[ -f $file ]] || return 0
+  grep -qE "\"$key\": *\"?(true|false)" "$file" || return 0
+  sed -i -E "s/(\"$key\": *\"?)true/\1false/" "$file"
+  found=1
+}
+
+main() {
+  # Discord writes its settings back while it runs.
+  if pgrep -xu "$(id -u)" 'discord-phoenix|Discord' > /dev/null; then
+    fail "quit Discord first"
+  fi
+  found=0
+  turn_off "$CONFIG/phoenix/device_prefs.json" 'desktop\.system\.minimize_to_tray'
+  turn_off "$CONFIG/settings.json" MINIMIZE_TO_TRAY
+  # The synced copy is restored over device_prefs.json when Discord starts.
+  turn_off "$CONFIG/phoenix/electron-sync/synced.json" 'desktop\.system\.minimize_to_tray'
+  [[ $found == 1 ]] || fail "setting not found; open Discord once, quit it, then run this again"
+  echo "Closing the window now quits Discord."
+}
+
+main "$@"

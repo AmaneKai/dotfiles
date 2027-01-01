@@ -1,0 +1,4 @@
+# Sourced by the login screen for X11 sessions.
+export GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx SDL_IM_MODULE=fcitx
+# Gives Qt apps the KDE theme under i3.
+export QT_QPA_PLATFORMTHEME=kde

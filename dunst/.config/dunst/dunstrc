@@ -1,0 +1,71 @@
+# Rose Pine, same palette and font as i3lock/bin/lock.sh.
+[global]
+    follow = mouse
+    origin = top-right
+    offset = (16, 40)
+    width = (240, 380)
+    height = (0, 220)
+    notification_limit = 4
+    # Without a compositor, gaps between popups show up as black bars.
+    gap_size = 0
+
+    font = JetBrainsMono Nerd Font 10
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    ellipsize = end
+    show_indicators = false
+    show_age_threshold = 60
+    line_height = 2
+
+    padding = 12
+    horizontal_padding = 14
+    text_icon_padding = 12
+    frame_width = 1
+    corner_radius = 2
+    separator_height = 1
+    separator_color = "#26233a"
+
+    icon_theme = Papirus-Dark
+    enable_recursive_icon_lookup = true
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 48
+    icon_corner_radius = 2
+
+    progress_bar_height = 6
+    progress_bar_frame_width = 0
+    progress_bar_corner_radius = 2
+
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = close_current
+
+[urgency_low]
+    background = "#191724"
+    foreground = "#908caa"
+    frame_color = "#26233a"
+    highlight = "#6e6a86"
+    timeout = 4
+
+[urgency_normal]
+    background = "#191724"
+    foreground = "#e0def4"
+    frame_color = "#403d52"
+    highlight = "#c4a7e7"
+    timeout = 6
+
+[urgency_critical]
+    background = "#191724"
+    foreground = "#e0def4"
+    frame_color = "#eb6f92"
+    highlight = "#eb6f92"
+    timeout = 0
+
+# Discord sends raw markdown. The script shows each message again with it rendered.
+[discord_markdown]
+    appname = "Discord"
+    skip_display = true
+    history_ignore = true
+    script = "~/.config/dunst/scripts/discord-markdown.py"

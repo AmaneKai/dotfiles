@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly LAPTOP_PATTERN="^(eDP|LVDS|DSI)"
+readonly LAPTOP_DPI=120
+readonly EXTERNAL_DPI=96
+
+fail() {
+  printf 'display-auto: %s\n' "$1" >&2
+  exit 1
+}
+
+can_reach_x() {
+  xrandr --query > /dev/null 2>&1
+}
+
+adopt_live_x_cookie() {
+  local cookie
+  for cookie in $(ls -t /run/user/"$(id -u)"/xauth_* 2> /dev/null); do
+    XAUTHORITY=$cookie can_reach_x && { export XAUTHORITY=$cookie; return 0; }
+  done
+  return 1
+}
+
+preferred_output() {
+  awk -v pattern="$LAPTOP_PATTERN" '
+    $1 ~ pattern { if (!laptop) laptop = $1; next }
+    $2 == "connected" && !external { external = $1 }
+    END { print external ? external : laptop }' <<< "$1"
+}
+
+shows_only() {
+  local state=$1 output=$2 active primary
+  active=$(awk '$2 == "connected" && / [0-9]+x[0-9]+\+[0-9]+\+[0-9]+/ { print $1 }' <<< "$state")
+  primary=$(awk '$3 == "primary" { print $1 }' <<< "$state")
+  [[ $active == "$output" && $primary == "$output" ]]
+}
+
+show_only() {
+  local state=$1 target=$2 output arguments=()
+  for output in $(awk '$2 ~ /^(dis)?connected$/ { print $1 }' <<< "$state"); do
+    if [[ $output == "$target" ]]
+      then arguments+=(--output "$output" --auto --primary --pos 0x0)
+      else arguments+=(--output "$output" --off)
+    fi
+  done
+  xrandr "${arguments[@]}"
+}
+
+dpi_for() {
+  if [[ $1 =~ $LAPTOP_PATTERN ]]
+    then echo "$LAPTOP_DPI"
+    else echo "$EXTERNAL_DPI"
+  fi
+}
+
+current_dpi() {
+  xrdb -query | awk '$1 == "Xft.dpi:" { print $2 }'
+}
+
+is_locked() {
+  pgrep -xu "$(id -u)" i3lock > /dev/null
+}
+
+restart_i3_to_rescale() {
+  pgrep -xu "$(id -u)" i3 > /dev/null || return 0
+  env -u I3SOCK i3-msg restart > /dev/null
+}
+
+apply_dpi() {
+  local dpi=$1
+  [[ $(current_dpi) == "$dpi" ]] && return 0
+  # An i3 restart can draw windows over the lock screen. lock.sh runs this again after unlock.
+  is_locked && return 0
+  echo "Xft.dpi: $dpi" | xrdb -merge
+  restart_i3_to_rescale
+}
+
+main() {
+  # autorandr also calls this on hotplug in other desktops, which manage their own screens.
+  pgrep -xu "$(id -u)" i3 > /dev/null || exit 0
+  local dependency
+  for dependency in xrandr xrdb; do
+    command -v "$dependency" > /dev/null || fail "missing dependency: $dependency"
+  done
+  export DISPLAY=${DISPLAY:-:0}
+  can_reach_x || adopt_live_x_cookie || fail "can't reach X on $DISPLAY"
+  local state target
+  state=$(xrandr --query)
+  target=$(preferred_output "$state")
+  [[ -n $target ]] || fail "no screen found"
+  shows_only "$state" "$target" || show_only "$state" "$target"
+  apply_dpi "$(dpi_for "$target")"
+}
+
+main "$@"

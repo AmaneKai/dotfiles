@@ -1,0 +1,213 @@
+#!/usr/bin/env bash
+# Converts media and documents. Usage: fconv <input_file> [output_format|output_file] [options]
+
+set -euo pipefail
+shopt -s inherit_errexit
+
+readonly RED='\033[0;31m' GREEN='\033[0;32m' BLUE='\033[0;34m' NC='\033[0m'
+readonly DEFAULT_AUDIO_KBPS=128
+readonly DEFAULT_DISCORD_MB=10
+readonly DEFAULT_CRF=23
+readonly MIN_VIDEO_KBPS=150
+readonly KILOBITS_PER_MEGABYTE=8192
+readonly FFMPEG_QUIET=(-y -hide_banner -loglevel error)
+
+INPUT="" NAME="" FORMAT="" OUTPUT_FILE=""
+AUDIO_KBPS=$DEFAULT_AUDIO_KBPS VIDEO_KBPS="" RESOLUTION=""
+DISCORD_MODE=false DISCORD_MB=$DEFAULT_DISCORD_MB
+
+die() { echo -e "${RED}✖ Error: $1${NC}" >&2; exit 1; }
+info() { echo -e "${BLUE}➜ $1${NC}"; }
+success() { echo -e "${GREEN}✔ $1${NC}"; }
+
+usage() {
+    echo -e "${BLUE}Usage:${NC} fconv <input_file> [output_format|output_file] [options]"
+    echo "  -d, --discord      fit the video under the Discord size limit"
+    echo "  -s, --size MB      size limit for --discord (default $DEFAULT_DISCORD_MB)"
+    echo "  -b, --bitrate KBPS video bitrate"
+    echo "  -a, --audio KBPS   audio bitrate (default $DEFAULT_AUDIO_KBPS)"
+    echo "  -r, --res WxH      fit the video in WxH, padding the rest"
+    echo "  -o, --output FILE  output file"
+}
+
+check_deps() {
+    local tool
+    for tool in ffmpeg ffprobe bc; do
+        command -v "$tool" &>/dev/null || die "$tool is not installed."
+    done
+}
+
+require_value() {
+    [[ $# -ge 2 && -n "$2" ]] || die "$1 needs a value."
+}
+
+set_output() {
+    OUTPUT_FILE=$1
+    FORMAT=${1##*.}
+}
+
+parse_args() {
+    INPUT=$1
+    shift
+    if [[ $# -gt 0 && "$1" != -* ]]; then
+        if [[ "$1" == *.* ]]; then set_output "$1"; else FORMAT=$1; fi
+        shift
+    fi
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -d | --discord) DISCORD_MODE=true; shift; continue ;;
+            -s | --size) require_value "$@"; DISCORD_MB=$2 ;;
+            -b | --bitrate) require_value "$@"; VIDEO_KBPS=$2 ;;
+            -a | --audio) require_value "$@"; AUDIO_KBPS=$2 ;;
+            -r | --res) require_value "$@"; RESOLUTION=$2 ;;
+            -o | --output) require_value "$@"; set_output "$2" ;;
+            *) die "Unknown option: $1" ;;
+        esac
+        shift 2
+    done
+}
+
+absolute_path() {
+    echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+}
+
+resolve_output() {
+    [[ -f "$INPUT" ]] || die "File '$INPUT' not found."
+    local filename
+    filename=$(basename -- "$INPUT")
+    NAME=${filename%.*}
+    FORMAT=${FORMAT:-${filename##*.}}
+    FORMAT=${FORMAT,,}
+    OUTPUT_FILE=${OUTPUT_FILE:-$NAME.$FORMAT}
+
+    mkdir -p "$(dirname "$OUTPUT_FILE")"
+    # ffmpeg cannot read and write the same file.
+    [[ "$(absolute_path "$INPUT")" != "$(absolute_path "$OUTPUT_FILE")" ]] \
+        || OUTPUT_FILE="${NAME}_converted.$FORMAT"
+}
+
+scale_filter() {
+    if [[ -z "$RESOLUTION" ]]; then
+        # libx264 with yuv420p needs even dimensions.
+        echo "scale='trunc(iw/2)*2':'trunc(ih/2)*2'"
+        return
+    fi
+    [[ "$RESOLUTION" =~ ^[0-9]+x[0-9]+$ ]] || die "Resolution must look like 1280x720."
+    local size=${RESOLUTION/x/:}
+    echo "scale=$size:force_original_aspect_ratio=decrease,pad=$size:(ow-iw)/2:(oh-ih)/2"
+}
+
+discord_video_kbps() {
+    local duration kbps
+    duration=$(ffprobe -v error -show_entries format=duration \
+        -of default=noprint_wrappers=1:nokey=1 "$INPUT")
+    [[ "$duration" =~ ^[0-9.]+$ ]] || die "Could not read the video length."
+
+    kbps=$(echo "$DISCORD_MB * $KILOBITS_PER_MEGABYTE / $duration - $AUDIO_KBPS" | bc)
+    kbps=${kbps%.*}
+    [[ "$kbps" =~ ^[0-9]+$ && "$kbps" -ge "$MIN_VIDEO_KBPS" ]] || kbps=$MIN_VIDEO_KBPS
+    echo "$kbps"
+}
+
+video_rate_args() {
+    if [[ -n "$VIDEO_KBPS" ]]; then
+        echo "-b:v ${VIDEO_KBPS}k"
+        return
+    fi
+    if [[ "$DISCORD_MODE" == true ]]; then
+        info "Calculating Discord compression..." >&2
+        local kbps
+        kbps=$(discord_video_kbps)
+        echo "-b:v ${kbps}k -maxrate ${kbps}k -bufsize $((kbps * 2))k"
+        return
+    fi
+    echo "-crf $DEFAULT_CRF"
+}
+
+convert_gif() {
+    local filter=$1
+    info "Generating high-quality GIF with a palette..."
+    ffmpeg -i "$INPUT" "${FFMPEG_QUIET[@]}" \
+        -vf "$filter,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" "$OUTPUT_FILE"
+}
+
+convert_video() {
+    local filter rates rate_args
+    filter=$(scale_filter)
+    [[ "$FORMAT" == gif ]] && { convert_gif "$filter"; return; }
+
+    local codecs=(-c:v libx264 -preset fast -c:a aac -movflags +faststart)
+    [[ "$FORMAT" == webm ]] && codecs=(-c:v libvpx-vp9 -c:a libopus)
+
+    rates=$(video_rate_args)
+    read -ra rate_args <<<"$rates"
+    ffmpeg -i "$INPUT" -y -hide_banner -loglevel warning -vf "$filter" \
+        "${codecs[@]}" "${rate_args[@]}" -b:a "${AUDIO_KBPS}k" -pix_fmt yuv420p "$OUTPUT_FILE"
+}
+
+audio_codec() {
+    case "$FORMAT" in
+        wav) echo pcm_s16le ;;
+        ogg) echo libvorbis ;;
+        m4a) echo aac ;;
+        *) echo libmp3lame ;;
+    esac
+}
+
+convert_audio() {
+    local codec
+    codec=$(audio_codec)
+    ffmpeg -i "$INPUT" -vn "${FFMPEG_QUIET[@]}" -c:a "$codec" -b:a "${AUDIO_KBPS}k" "$OUTPUT_FILE"
+}
+
+convert_image() {
+    local codec=()
+    [[ "$FORMAT" == webp ]] && codec=(-c:v libwebp)
+    ffmpeg -i "$INPUT" "${FFMPEG_QUIET[@]}" -frames:v 1 ${codec[@]+"${codec[@]}"} "$OUTPUT_FILE"
+}
+
+libreoffice_command() {
+    local candidate
+    for candidate in soffice libreoffice; do
+        command -v "$candidate" &>/dev/null && { echo "$candidate"; return; }
+    done
+    die "LibreOffice/soffice not found."
+}
+
+convert_document() {
+    local office out_dir generated
+    office=$(libreoffice_command)
+    out_dir=$(dirname "$OUTPUT_FILE")
+    info "Converting document via $office..."
+    "$office" --headless --convert-to "$FORMAT" "$INPUT" --outdir "$out_dir"
+
+    # LibreOffice always names the file after the input.
+    generated="$out_dir/$NAME.$FORMAT"
+    [[ -f "$generated" && "$generated" != "$OUTPUT_FILE" ]] && mv "$generated" "$OUTPUT_FILE"
+    return 0
+}
+
+convert() {
+    case "$FORMAT" in
+        mp4 | mkv | mov | webm | gif) convert_video ;;
+        mp3 | wav | ogg | m4a) convert_audio ;;
+        png | jpg | jpeg | webp) convert_image ;;
+        pdf | docx | doc | ppt | pptx | odt) convert_document ;;
+        *) die "Unsupported format: $FORMAT" ;;
+    esac
+}
+
+main() {
+    [[ $# -eq 0 || "$1" == -h || "$1" == --help ]] && { usage; return 0; }
+    check_deps
+    parse_args "$@"
+    resolve_output
+
+    info "Converting: $INPUT ➜ $OUTPUT_FILE"
+    convert
+    [[ -f "$OUTPUT_FILE" ]] || die "Conversion failed."
+    success "Success: $OUTPUT_FILE ($(du -h "$OUTPUT_FILE" | cut -f1))"
+}
+
+main "$@"

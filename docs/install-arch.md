@@ -1,0 +1,205 @@
+# Install on Arch
+
+Fresh install on Arch or CachyOS (same package names, UNVERIFIED for CachyOS-only repos). Package names match `docs/packages.md`. `~/Dotfiles/bootstrap.sh` does all of this for you; to do it by hand, run each block in order. Skip groups for stow packages you do not use.
+
+## 1. Base
+
+```bash
+sudo pacman -Syu --needed git stow base-devel curl tar unzip gzip
+```
+
+## 2. Extra repos
+
+AUR. No helper assumed; with `yay` installed, `yay -S i3lock-color python-jupytext rose-pine-gtk-theme` does the same. `i3lock-color` replaces `i3lock` (it provides and conflicts with it). Without it the lock screen does not work.
+
+```bash
+mkdir -p ~/aur && cd ~/aur
+git clone https://aur.archlinux.org/i3lock-color.git && (cd i3lock-color && makepkg -si)
+git clone https://aur.archlinux.org/python-jupytext.git && (cd python-jupytext && makepkg -si)
+git clone https://aur.archlinux.org/rose-pine-gtk-theme.git && (cd rose-pine-gtk-theme && makepkg -si)
+```
+
+## 3. Packages by group
+
+X11 session (i3, system):
+
+```bash
+sudo pacman -S --needed xorg-server xorg-xrdb xorg-xrandr xorg-xev xf86-input-synaptics
+```
+
+Audio. Answer yes if pacman offers to remove `pulseaudio`:
+
+```bash
+sudo pacman -S --needed pipewire pipewire-pulse wireplumber libpulse
+```
+
+i3:
+
+```bash
+sudo pacman -S --needed i3-wm i3status dmenu autorandr dex xss-lock network-manager-applet networkmanager ghostty maim xclip libnotify bluez bluez-utils papirus-icon-theme
+```
+
+Fonts:
+
+```bash
+sudo pacman -S --needed ttf-jetbrains-mono-nerd adobe-source-han-sans-jp-fonts noto-fonts-cjk noto-fonts-emoji
+```
+
+Japanese input (not configured by the repo):
+
+```bash
+sudo pacman -S --needed fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt fcitx5-configtool
+```
+
+Power, video, hardware. Do not install `tlp` or `libva-intel-driver`:
+
+```bash
+sudo pacman -S --needed power-profiles-daemon thermald intel-media-driver libva-utils
+```
+
+zsh:
+
+```bash
+sudo pacman -S --needed zsh zoxide eza fzf yt-dlp gradle go bun deno jdk-openjdk opencode nodejs npm rustup xdg-user-dirs
+```
+
+tmux:
+
+```bash
+sudo pacman -S --needed tmux xclip fzf
+sudo pacman -S --needed emacs cmake libvterm
+```
+
+nvim:
+
+```bash
+sudo pacman -S --needed neovim tree-sitter-cli ripgrep fd luarocks xclip ruff prettier eslint_d ipython nodejs npm bun gdb delve
+```
+
+scripts:
+
+```bash
+sudo pacman -S --needed ffmpeg bc libreoffice-fresh util-linux xdg-user-dirs
+```
+
+fastfetch, ghostty:
+
+```bash
+sudo pacman -S --needed fastfetch ghostty
+```
+
+## 4. Installers
+
+```bash
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+rustup default stable
+mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global
+```
+
+Debug adapters (same recipe on every distro, paths match `nvim/.config/nvim/lua/plugins/dap.lua`):
+
+```bash
+python3 -m venv ~/.local/share/nvim/debugpy
+~/.local/share/nvim/debugpy/bin/pip install debugpy
+mkdir -p ~/.local/share/nvim
+curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz | tar -xz -C ~/.local/share/nvim
+curl -fsSL https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-linux-amd64.tar.gz | tar -xz -C ~/.local/share
+ln -sf ~/.local/share/netcoredbg/netcoredbg ~/.local/bin/netcoredbg
+```
+
+`hopes` (tmux `prefix t`): Go program from https://github.com/AmaneKai/hopes. Run `go install github.com/AmaneKai/hopes@latest` so it lands in `$(go env GOPATH)/bin`, which zsh adds to PATH. Remove any older `hopes` from `/usr/local/bin` or `~/.cargo/bin`, since those come earlier in PATH.
+
+## 5. Services
+
+```bash
+sudo systemctl enable --now NetworkManager bluetooth power-profiles-daemon thermald
+systemctl --user enable --now pipewire pipewire-pulse wireplumber
+```
+
+## 6. Keyboard and shell
+
+```bash
+sudo localectl set-keymap jp106
+sudo localectl set-x11-keymap jp jp106 "" terminate:ctrl_alt_bksp
+chsh -s /usr/bin/zsh
+```
+
+## 7. Clone
+
+`~/Dotfiles` is the default location. zsh and tmux resolve the real path from the stowed symlinks.
+
+```bash
+git clone https://github.com/AmaneKai/dotfiles.git ~/Dotfiles
+cd ~/Dotfiles
+git checkout linux
+```
+
+## 8. Stow
+
+Create the parent directories first so stow links files, not whole directories. Otherwise installers that write to `~/.local/bin` or `~/bin` write into the repo. Move an existing `~/.zshrc` out of the way.
+
+```bash
+mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d
+mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
+cd ~/Dotfiles
+stow autorandr brave dunst emacs fastfetch fontconfig ghostty git i3 i3lock nvim scripts tmux zsh
+```
+
+## 9. System files
+
+Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and keeps numbered backups of replaced files.
+
+```bash
+~/Dotfiles/system/install.sh
+```
+
+## 10. Session
+
+Pick the i3 session on the login screen. The repo ships no `~/.xinitrc`, so the
+display manager starts i3.
+
+## 11. Machine-specific
+
+```bash
+mkdir -p ~/Pictures
+```
+
+Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
+
+## 12. Reboot
+
+```bash
+sudo reboot
+```
+
+Log in to the i3 session.
+
+Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
+
+```bash
+sudo systemctl enable autorandr.service
+```
+
+## 13. Verify
+
+| Command | Expected |
+| --- | --- |
+| `readlink ~/.zshrc` | `Dotfiles/zsh/.zshrc` |
+| `readlink ~/.local/bin/fconv` | `../../Dotfiles/scripts/.local/bin/fconv` |
+| `readlink ~/.config/i3` | `../Dotfiles/i3/.config/i3` (per-file links if `~/.config/i3` already existed) |
+| `echo $SHELL` | `/usr/bin/zsh` |
+| `pacman -Qo /usr/bin/i3lock` | `/usr/bin/i3lock is owned by i3lock-color ...` |
+| `pactl info \| grep 'Server Name'` | `Server Name: PulseAudio (on PipeWire ...)` |
+| `systemctl is-active NetworkManager bluetooth power-profiles-daemon thermald` | `active` four times |
+| `pacman -Q tlp libva-intel-driver pulseaudio` | `error: package '...' was not found` for each |
+| `powerprofilesctl get` | `balanced` |
+| `vainfo 2>&1 \| grep -i 'driver version'` | contains `Intel iHD driver` |
+| `synclient -l \| grep CircularScrolling` | `CircularScrolling = 1` |
+| `ls /sys/class/power_supply` | `AC  BAT1 ...` on the CF-SV7 |
+| `xrandr \| grep ' connected'` | `eDP-1 connected ...` on the CF-SV7 |
+| `fc-list : family \| grep -c 'JetBrainsMono Nerd Font'` | a number above 0 |
+| `pgrep -a fcitx5` | a running `fcitx5` process, started by the i3 config |
+| `node --version` | `v26.x` or newer |
+| `nvim --version \| head -1` | `NVIM v0.12.x` or newer |
+| `tree-sitter --version` | `tree-sitter 0.26.x` or newer |
+| `echo $JAVA_HOME` | the installed JDK directory under `/usr/lib/jvm` |

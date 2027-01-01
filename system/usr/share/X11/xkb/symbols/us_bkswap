@@ -1,0 +1,7 @@
+// US layout with the Backspace and \| keys swapped.
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "us(basic)"
+    key <BKSP> { [ backslash, bar ] };
+    key <BKSL> { [ BackSpace, BackSpace ] };
+};

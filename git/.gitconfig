@@ -1,0 +1,35 @@
+[user]
+    name = Amane Kai / 雨音カイ
+    email = carlosranara0@gmail.com
+
+[credential]
+    helper = store
+
+[alias]
+    st = status
+    ad = add
+
+    br = branch
+    bra = branch -a
+    brr = branch -r
+
+    co = checkout
+    cob = checkout -b
+
+    ci = commit
+    cia = commit --amend --no-edit
+
+    lg = log --graph --abbrev-commit --date=relative \
+        --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr)%Creset'
+
+    mg = merge
+    mgs = merge --squash --ff
+
+[fetch]
+    prune = true
+
+[pull]
+    rebase = true
+
+[merge]
+    ff = false

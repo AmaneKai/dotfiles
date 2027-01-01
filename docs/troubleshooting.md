@@ -1,0 +1,101 @@
+# Troubleshooting
+
+Symptom, cause, fix. Details for CF-SV7 items are in `docs/hardware-cf-sv7.md`.
+
+## Session and input
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Circular scroll does nothing | Wayland or libinput session, or X not restarted | Use X11 with the synaptics driver. Log out and back in. Check `synclient -l \| grep CircularScrolling` |
+| MinSpeed, MaxSpeed, AccelFactor, CircScrollDelta have no effect | Decimal options are ignored in xorg.conf | Set them with `synclient` from the i3 config. See `docs/hardware-cf-sv7.md` |
+| F4, F5, F6 do nothing in i3 | The key arrives only as an ACPI event, not an X keysym | Check with `xev -event keyboard`. If no keysym, the key needs an acpid rule; the repo ships none |
+| Japanese input never appears | fcitx5 not running, or `~/.xprofile` was not sourced | The i3 config starts fcitx5; check `pgrep -a fcitx5`. `i3/.xprofile` sets the input method variables, so stow `i3` and log in again |
+| Wrong keyboard layout in X | X11 keymap not set | `sudo localectl set-x11-keymap jp jp106` |
+
+## Lock screen
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Lock screen is a flat dark color with no clock, and typing shows a ring | Plain `i3lock` installed, or `i3lock-color` rejected an option; `lock.sh` fell back | Install i3lock-color (Arch AUR or CachyOS `i3lock-color`, others from source) |
+
+## Bar and desktop
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Plugging or unplugging a monitor changes nothing | `autorandr.service` disabled, or the hook cannot reach X | `systemctl is-enabled autorandr.service`; `journalctl -u autorandr -n 20`; run `display-auto` by hand |
+| External keyboard still types JIS symbols | X has not restarted since `80-keyboard-layouts.conf` was installed | Log out and back in once |
+| An app cannot read the clipboard or open windows after a re-login | It was started in the old session (often inside tmux) and holds a dead X cookie | `tmux kill-server`, or restart the app from a fresh terminal |
+| Brightness keys do nothing | logind refused the change | Run `~/.config/i3/scripts/brightness.sh up` in a terminal to see the error |
+
+## Look and menus
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Brave and video extremely laggy | Suspected: picom with the `glx` backend and vsync on the Intel UHD 620 (unconfirmed). Also possible: one heavy tab | If picom runs, `pkill picom`. In Brave press `Shift+Esc` to find the tab using the CPU |
+
+## Bluetooth
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `$mod+Shift+b` shows only "Turn Bluetooth On" | No controller; `bluetoothctl show` timed out after 2 s | See the next row |
+| Earbuds need pairing mode every time, `Paired` goes back to `no` after a disconnect | Paired but not bonded: `bluetoothctl info <MAC>` shows `Bonded: no`. BlueZ pairs without bonding when the adapter is not pairable | Pair once from `$mod+Shift+b` with the earbuds in pairing mode; the menu turns pairable on. Or set `AlwaysPairable = true` in `/etc/bluetooth/main.conf` and restart bluetooth. Verify with `bluetoothctl info <MAC> \| grep Bonded` |
+| Menu says `Failed: not found: put the device in pairing mode` | BlueZ cannot see the device: case closed, out of range, or not in pairing mode. A device that is not bonded is only visible in pairing mode | Open the case, hold the button on the case until the light flashes white, then pick it again |
+| Menu says `Failed: Device <MAC> not available` | The scan entry expired before you picked it | Pick "Scan for new devices", then choose the device again |
+| AirPods do not connect when the case opens | AirPods usually reconnect to the device they last used, such as a phone (typical behavior, UNVERIFIED here) | Take them out of the case, turn off the phone's Bluetooth, then connect from `$mod+Shift+b` |
+| No adapter: no `/sys/class/bluetooth`, no bluetooth in `rfkill list` | Adapter disabled at firmware level | Check the BIOS wireless / Bluetooth toggle. Then `sudo systemctl enable --now bluetooth` |
+
+## Audio, power, video
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Package manager refuses `pipewire-pulse` | Conflicts with `pulseaudio` | Remove `pulseaudio`, keep `pipewire-pulse` |
+| `pactl` not found | Client tools not installed | Arch `libpulse`, Fedora and Debian `pulseaudio-utils` |
+| Power profile changes are overridden | TLP running with power-profiles-daemon | Remove TLP. Keep power-profiles-daemon and thermald |
+| `vainfo` shows the i965 driver | Old driver installed next to iHD | Remove `libva-intel-driver` (Arch) or `i965-va-driver` (Debian family) |
+| Fedora: power-profiles-daemon will not install | `tuned-ppd` conflicts | `sudo dnf swap tuned-ppd power-profiles-daemon` |
+
+## Shell
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `ls` prints an eza error about `--icons` | Old alias `eza --icons` breaks on newer eza | Repo already uses `--icons=auto`. Restow zsh if an old copy is linked |
+| Files in `~/Downloads` move on every new shell | `.zshrc` runs `organize-downloads` in every new shell | Expected behavior of the config |
+
+## tmux
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Mouse selection does not reach the system clipboard | Copy-mode pipes to `wl-copy` on Wayland, `xclip` on X11 | Install wl-clipboard or xclip. Select with the mouse in copy mode |
+| `prefix t` popup closes at once | `hopes` not on PATH | `go install github.com/AmaneKai/hopes@latest` |
+| `prefix t` opens an old hopes | An older copy in `/usr/local/bin` or `~/.cargo/bin` comes first in PATH | Check `type -a hopes` and remove the stale copy |
+
+## Neovim
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| lazy.nvim errors on plenary or rockspec | luarocks missing | Install luarocks, or set `rocks = { enabled = false }` in `lazy.setup` |
+| No completion or hover from a language server | Server not installed, or not attached | `:Mason` to install, `:LspInfo` to check the attached servers |
+| Java has no completion or diagnostics | `jdtls` not on `PATH`, or no project root marker found | Install `jdtls` (see `docs/packages.md`), then open the file from a Maven, Gradle or git project. Clear a broken index with `rm -rf ~/.cache/nvim/jdtls` |
+| nvim-treesitter fails to build parsers | Neovim below 0.12 or tree-sitter-cli below 0.26.1 | Install newer versions. See `docs/packages.md` |
+| `<leader>f` formats nothing | Formatter missing (ruff, prettier, eslint_d) | Install per `docs/packages.md` |
+| `<leader>cc` says no configuration for the filetype | No adapter defined for that language | Supported: C, C++, Rust, Python, Go, JS, TS, C#. See `docs/neovim.md` |
+| Debug session starts and exits at once | Adapter not installed or not at the expected path | Check `gdb --version`, `dlv version`, `netcoredbg --version`, `ls ~/.local/share/nvim/js-debug/src/dapDebugServer.js`, `~/.local/share/nvim/debugpy/bin/python -c "import debugpy"` |
+| C, C++ or Rust breakpoints never hit | Binary built without debug info | Build with `-g` (C, C++) or a debug profile (`cargo build`) |
+| `<leader>md` opens a blank or dead preview | Build step never ran. lazy.nvim only runs a plugin's `build` on a fresh install, not after `:Lazy clean` removes and re-adds it | `:Lazy build markdown-preview.nvim` |
+
+## Stow
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `existing target is neither a link nor a directory` | Real file at the target | Move the file away, then stow |
+| Conflict on a dangling symlink | Old link to a moved or deleted repo | Remove the link, then stow |
+| Links broken after moving or renaming the repo | Links are relative to the old path | `stow -D <pkgs>` first, then move, then `stow <pkgs>` |
+| Editing a stowed file with `sed -i` replaced the link | `sed -i` writes a new file | Use `sed -i --follow-symlinks` |
+| New files show up inside the repo | Stow folded a whole directory (for example `~/.local/bin`) into a link | `stow -D <pkg>`, move non-repo files out, `mkdir -p` the real directory, stow again |
+
+## Ghostty
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Ghostty has no native titlebar | Client-side decorations | Add `window-decoration = server` to the ghostty config |
+| Ghostty fails with `Remote peer disconnected` | systemd user unit type | Add a systemd override with `Type=notify` (unit name UNVERIFIED) |

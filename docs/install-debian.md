@@ -1,0 +1,245 @@
+# Install on Debian family
+
+Fresh install on Debian 13 trixie, Ubuntu 24.04 noble, or Linux Mint 22 (uses the noble lines). Package names match `docs/packages.md`. Run each block in order. Skip groups for stow packages you do not use. Where a block differs, it is labeled trixie or noble/Mint.
+
+## 1. Base
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo apt install -y git stow build-essential curl tar unzip gzip xz-utils
+```
+
+## 2. Extra repos
+
+Optional, for `intel-media-va-driver-non-free`: enable the `non-free` component (Debian) or `multiverse` (Ubuntu, Mint) in your apt sources.
+
+## 3. Packages by group
+
+X11 session (i3, system):
+
+```bash
+sudo apt install -y xserver-xorg x11-xserver-utils x11-utils xserver-xorg-input-synaptics
+```
+
+Audio. Do not install `pulseaudio`:
+
+```bash
+sudo apt install -y pipewire pipewire-pulse wireplumber pulseaudio-utils
+```
+
+i3:
+
+```bash
+sudo apt install -y i3-wm i3status suckless-tools autorandr dex xss-lock network-manager-gnome network-manager maim xclip libnotify-bin bluez papirus-icon-theme
+```
+
+ghostty is not packaged here; install it from https://ghostty.org/docs/install/binary (UNVERIFIED for this distro).
+
+i3lock (i3lock-color, needed by `lock.sh`). Not packaged. Build from source:
+
+```bash
+git clone https://github.com/Raymo111/i3lock-color.git ~/src/i3lock-color
+cd ~/src/i3lock-color
+./install-i3lock-color.sh
+```
+
+Build dependencies: see the i3lock-color README (UNVERIFIED).
+
+Fonts. Source Han Sans JP is not packaged; `fonts-noto-cjk` has the same glyphs as Noto Sans CJK JP:
+
+```bash
+sudo apt install -y fonts-noto-cjk fonts-noto-color-emoji
+mkdir -p ~/.local/share/fonts/JetBrainsMono
+curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz | tar -xJ -C ~/.local/share/fonts/JetBrainsMono
+fc-cache -f
+```
+
+Japanese input (not configured by the repo):
+
+```bash
+sudo apt install -y fcitx5 fcitx5-mozc fcitx5-frontend-gtk3 fcitx5-frontend-qt5 fcitx5-config-qt
+```
+
+Power, video, hardware. Do not install `tlp` or `i965-va-driver`:
+
+```bash
+sudo apt install -y power-profiles-daemon thermald intel-media-va-driver vainfo
+```
+
+zsh:
+
+```bash
+sudo apt install -y zsh zoxide eza fzf yt-dlp golang-go openjdk-25-jdk nodejs npm rustup xdg-user-dirs
+```
+
+tmux:
+
+```bash
+sudo apt install -y tmux xclip fzf
+sudo apt install -y emacs cmake libtool-bin libvterm-dev
+```
+
+nvim. Distro Neovim and tree-sitter-cli are too old for nvim-treesitter `main` (needs Neovim 0.12, tree-sitter-cli 0.26.1). Install Neovim from the release tarball; tree-sitter-cli is built in step 4:
+
+```bash
+sudo apt install -y ripgrep fd-find luarocks xclip ipython3 python3-venv nodejs npm gdb delve
+curl -fsSL https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz | sudo tar -xz -C /opt
+sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
+pipx install ruff
+```
+
+jupytext, trixie:
+
+```bash
+sudo apt install -y python3-jupytext
+```
+
+jupytext, noble/Mint:
+
+```bash
+pipx install jupytext
+```
+
+scripts:
+
+```bash
+sudo apt install -y ffmpeg bc libreoffice util-linux xdg-user-dirs
+```
+
+fastfetch, trixie:
+
+```bash
+sudo apt install -y fastfetch
+```
+
+fastfetch on noble/Mint and ghostty on all three: not packaged. Install method UNVERIFIED.
+
+## 4. Installers
+
+```bash
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+curl -fsSL https://deno.land/install.sh | sh
+curl -fsSL https://bun.sh/install | bash
+curl -fsSL https://opencode.ai/install | bash
+rustup default stable
+rustup run stable cargo install --locked tree-sitter-cli
+mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global
+npm install -g prettier eslint_d
+```
+
+gradle: the Debian package is 4.4.1. Download a current release from https://services.gradle.org/distributions/ or use SDKMAN (UNVERIFIED).
+
+Rose Pine GTK theme for i3 (not packaged):
+
+```bash
+mkdir -p ~/.themes
+curl -fsSL https://github.com/rose-pine/gtk/releases/download/v2.2.0/gtk3.tar.gz | tar -xz --strip-components=1 -C ~/.themes gtk3/rose-pine-gtk
+```
+
+Debug adapters (same recipe on every distro, paths match `nvim/.config/nvim/lua/plugins/dap.lua`):
+
+```bash
+python3 -m venv ~/.local/share/nvim/debugpy
+~/.local/share/nvim/debugpy/bin/pip install debugpy
+mkdir -p ~/.local/share/nvim
+curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz | tar -xz -C ~/.local/share/nvim
+curl -fsSL https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-linux-amd64.tar.gz | tar -xz -C ~/.local/share
+ln -sf ~/.local/share/netcoredbg/netcoredbg ~/.local/bin/netcoredbg
+```
+
+`hopes` (tmux `prefix t`): Go program from https://github.com/AmaneKai/hopes. Run `go install github.com/AmaneKai/hopes@latest` so it lands in `$(go env GOPATH)/bin`, which zsh adds to PATH. Remove any older `hopes` from `/usr/local/bin` or `~/.cargo/bin`, since those come earlier in PATH.
+
+## 5. Services
+
+```bash
+sudo systemctl enable --now NetworkManager bluetooth power-profiles-daemon thermald
+systemctl --user enable --now pipewire pipewire-pulse wireplumber
+```
+
+## 6. Keyboard and shell
+
+Pick `Japanese 106-key` and layout `Japanese`:
+
+```bash
+sudo dpkg-reconfigure keyboard-configuration
+chsh -s /usr/bin/zsh
+```
+
+## 7. Clone
+
+`~/Dotfiles` is the default location. zsh and tmux resolve the real path from the stowed symlinks.
+
+```bash
+git clone https://github.com/AmaneKai/dotfiles.git ~/Dotfiles
+cd ~/Dotfiles
+git checkout linux
+```
+
+## 8. Stow
+
+Create the parent directories first so stow links files, not whole directories. Otherwise installers that write to `~/.local/bin` or `~/bin` write into the repo. Move an existing `~/.zshrc` out of the way.
+
+```bash
+mkdir -p ~/.config ~/.local/bin ~/bin ~/.emacs.d
+mv ~/.zshrc ~/.zshrc.pre-stow 2>/dev/null
+cd ~/Dotfiles
+stow autorandr brave dunst emacs fastfetch fontconfig ghostty git i3 i3lock nvim scripts tmux zsh
+```
+
+## 9. System files
+
+Copies `system/etc/` into `/etc` (synaptics touchpad, per-keyboard layouts) and keeps numbered backups of replaced files.
+
+```bash
+~/Dotfiles/system/install.sh
+```
+
+## 10. Session
+
+Pick the i3 session on the login screen. The repo ships no `~/.xinitrc`, so the
+display manager starts i3.
+
+## 11. Machine-specific
+
+```bash
+mkdir -p ~/Pictures
+```
+
+Follow `docs/hardware-cf-sv7.md` on the CF-SV7.
+
+## 12. Reboot and start X
+
+```bash
+sudo reboot
+```
+
+Log in to the i3 session. Displays need no profiles: `display-auto` shows any connected external monitor alone and falls back to the laptop panel. Enable the hotplug trigger once:
+
+```bash
+sudo systemctl enable autorandr.service
+```
+
+## 13. Verify
+
+| Command | Expected |
+| --- | --- |
+| `readlink ~/.zshrc` | `Dotfiles/zsh/.zshrc` |
+| `readlink ~/.local/bin/fconv` | `../../Dotfiles/scripts/.local/bin/fconv` |
+| `readlink ~/.config/i3` | `../Dotfiles/i3/.config/i3` (per-file links if `~/.config/i3` already existed) |
+| `echo $SHELL` | `/usr/bin/zsh` |
+| `i3lock --help 2>&1 \| grep -c -- --clock` | a number above 0 (i3lock-color). Output format UNVERIFIED |
+| `pactl info \| grep 'Server Name'` | `Server Name: PulseAudio (on PipeWire ...)` |
+| `systemctl is-active NetworkManager bluetooth power-profiles-daemon thermald` | `active` four times |
+| `dpkg -l tlp i965-va-driver pulseaudio 2>/dev/null \| grep ^ii` | no output |
+| `powerprofilesctl get` | `balanced` |
+| `vainfo 2>&1 \| grep -i 'driver version'` | contains `Intel iHD driver` |
+| `synclient -l \| grep CircularScrolling` | `CircularScrolling = 1` |
+| `ls /sys/class/power_supply` | `AC  BAT1 ...` on the CF-SV7 |
+| `xrandr \| grep ' connected'` | `eDP-1 connected ...` on the CF-SV7 |
+| `fc-list : family \| grep -c 'JetBrainsMono Nerd Font'` | a number above 0 |
+| `pgrep -a fcitx5` | a running `fcitx5` process, started by the i3 config |
+| `node --version` | `v20.x` on trixie, `v18.x` on noble |
+| `nvim --version \| head -1` | `NVIM v0.12.x` or newer |
+| `tree-sitter --version` | `tree-sitter 0.26.x` or newer |
+| `echo $JAVA_HOME` | the installed JDK directory under `/usr/lib/jvm` |
+| `eza --icons=auto ~ >/dev/null && echo ok` | `ok` (noble eza 0.18.2 support UNVERIFIED) |
